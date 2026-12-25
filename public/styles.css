@@ -2340,47 +2340,50 @@ code {
   border-bottom: 3px solid var(--gold-500);
 }
 
-.slip-header-badge {
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+.slip-header-line {
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--gold-200);
 }
 
-.slip-header-sub {
-  font-size: 0.85rem;
-  color: var(--gold-200);
-  margin-top: 2px;
+.slip-header-title {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 2px;
 }
 
 .slip-box {
-  padding: 16px 22px;
+  padding: 16px 20px;
   background: var(--ivory);
 }
 
-.slip-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 14px;
-  padding: 10px 0;
-  border-bottom: 1px dashed rgba(6, 78, 59, 0.2);
+.slip-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--white);
+  border: 1px solid rgba(6, 78, 59, 0.25);
+}
+
+.slip-table th,
+.slip-table td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: top;
+  border: 1px solid rgba(6, 78, 59, 0.2);
   font-size: 0.98rem;
 }
 
-.slip-row:last-child {
-  border-bottom: none;
-}
-
-.slip-row span {
-  color: var(--ink-muted);
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.slip-row strong {
+.slip-table th {
+  width: 36%;
+  background: rgba(6, 78, 59, 0.06);
   color: var(--emerald-950);
-  text-align: right;
-  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.slip-table td {
+  color: var(--ink);
 }
 
 .slip-appeal-box {
@@ -2535,9 +2538,11 @@ code {
     page-break-inside: avoid;
     break-inside: avoid;
   }
-  .slip-row {
-    padding: 12px 0;
+  .slip-table th,
+  .slip-table td {
+    padding: 11px 14px;
     font-size: 11.5pt;
+    text-align: left !important;
   }
   .slip-appeal-text {
     font-size: 13pt;
