@@ -2158,6 +2158,49 @@ code {
   box-shadow: var(--shadow-lg);
 }
 
+.modal-panel-wide {
+  width: min(100%, 940px);
+  max-height: 90vh;
+}
+
+.modal-backdrop-top {
+  z-index: 2100;
+}
+
+.voter-modal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-right: 40px;
+}
+
+.voter-modal-head .modal-eyebrow {
+  margin-bottom: 0;
+}
+
+.voter-modal-stats {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold-700);
+  background: rgba(217, 119, 6, 0.12);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.modal-panel-wide .voter-results-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width: 680px) {
+  .modal-panel-wide .voter-results-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .modal-close {
   position: absolute;
   top: 14px;
