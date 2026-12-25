@@ -172,18 +172,53 @@ if (USE_MYSQL) {
         updatedAt: getMeta("updated_at", new Date().toISOString()), wards
       };
     },
-    async verifyVoters(rawQuery, rawWard, limit = 25) {
-      const q = String(rawQuery || "").trim();
-      const ward = normalizeWard(rawWard);
-      const like = `%${q}%`;
-      const qDigits = toEnDigits(q).replace(/\s+/g, "");
+    async verifyVoters(rawQueryOrFilters, rawWard = "", limit = 25) {
+      const filters = (rawQueryOrFilters && typeof rawQueryOrFilters === "object")
+        ? rawQueryOrFilters
+        : { q: rawQueryOrFilters, ward: rawWard };
+
+      const ward = normalizeWard(filters.ward || rawWard);
       const conds = []; const params = [];
       if (ward) { conds.push("ward = ?"); params.push(ward); }
-      const or = ["name LIKE ?", "father LIKE ?", "mother LIKE ?", "village LIKE ?", "center LIKE ?", "serial LIKE ?"];
-      params.push(like, like, like, like, like, like);
-      if (qDigits.length >= 2) { or.push("voter_no_norm LIKE ?"); params.push(`%${qDigits}%`); }
-      conds.push(`(${or.join(" OR ")})`);
-      const where = conds.join(" AND ");
+
+      const q = String(filters.q || "").trim();
+      const serial = String(filters.serial || "").trim();
+      const name = String(filters.name || "").trim();
+      const father = String(filters.father || "").trim();
+      const mother = String(filters.mother || "").trim();
+      const voterNo = String(filters.voter_no || "").trim();
+      const dob = String(filters.dob || "").trim();
+
+      if (serial) {
+        const sBn = toBnDigits(serial);
+        const sEn = toEnDigits(serial);
+        conds.push("(serial LIKE ? OR serial LIKE ?)");
+        params.push(`%${sBn}%`, `%${sEn}%`);
+      }
+      if (name) { conds.push("name LIKE ?"); params.push(`%${name}%`); }
+      if (father) { conds.push("father LIKE ?"); params.push(`%${father}%`); }
+      if (mother) { conds.push("mother LIKE ?"); params.push(`%${mother}%`); }
+      if (voterNo) {
+        const vNorm = toEnDigits(voterNo).replace(/\s+/g, "");
+        conds.push("voter_no_norm LIKE ?");
+        params.push(`%${vNorm}%`);
+      }
+      if (dob) {
+        const dobEn = toEnDigits(dob);
+        conds.push("dob LIKE ?");
+        params.push(`%${dobEn}%`);
+      }
+
+      if (q) {
+        const like = `%${q}%`;
+        const qDigits = toEnDigits(q).replace(/\s+/g, "");
+        const or = ["name LIKE ?", "father LIKE ?", "mother LIKE ?", "village LIKE ?", "center LIKE ?", "serial LIKE ?"];
+        params.push(like, like, like, like, like, like);
+        if (qDigits.length >= 2) { or.push("voter_no_norm LIKE ?"); params.push(`%${qDigits}%`); }
+        conds.push(`(${or.join(" OR ")})`);
+      }
+
+      const where = conds.length ? conds.join(" AND ") : "1=0";
       const cnt = sqlite.prepare(`SELECT COUNT(*) AS cnt FROM voters WHERE ${where}`).get(...params).cnt;
       const rows = sqlite.prepare(`SELECT serial, name, father, mother, dob, ward, voter_no, village, center FROM voters WHERE ${where} ORDER BY serial ASC, name ASC LIMIT ?`).all(...params, limit);
       return { isDemo: getMeta("is_demo", "1") === "1", matchCount: cnt, truncated: cnt > limit, results: rows };

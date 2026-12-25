@@ -42,11 +42,20 @@
     });
   });
 
-  const voterQuery = document.getElementById("voterQuery");
+  const openSerialSearchBtn = document.getElementById("openSerialSearchBtn");
+  const voterSearchModal = document.getElementById("voterSearchModal");
+  const voterSearchModalClose = document.getElementById("voterSearchModalClose");
+  const searchSerial = document.getElementById("searchSerial");
+  const searchName = document.getElementById("searchName");
+  const searchFather = document.getElementById("searchFather");
+  const searchMother = document.getElementById("searchMother");
+  const searchVoterNo = document.getElementById("searchVoterNo");
+  const searchDob = document.getElementById("searchDob");
   const voterWardFilter = document.getElementById("voterWardFilter");
   const voterSearchForm = document.getElementById("voterSearchForm");
   const voterClearBtn = document.getElementById("voterClearBtn");
   const verifySubmitBtn = document.getElementById("verifySubmitBtn");
+  const popupVerifyError = document.getElementById("popupVerifyError");
   const resultsToolbar = document.getElementById("resultsToolbar");
   const voterCountText = document.getElementById("voterCountText");
   const voterPrompt = document.getElementById("voterPrompt");
@@ -179,39 +188,90 @@
     }
   }
 
-  /* 4. Call Node.js Read-Only Verification API */
+  function syncBodyLock() {
+    const anyOpen = (voterSearchModal && !voterSearchModal.hidden) || (infoModal && !infoModal.hidden);
+    document.body.style.overflow = anyOpen ? "hidden" : "";
+  }
+
+  function openSearchPopup() {
+    if (!voterSearchModal) return;
+    if (popupVerifyError) popupVerifyError.hidden = true;
+    voterSearchModal.hidden = false;
+    syncBodyLock();
+    if (searchSerial) setTimeout(() => searchSerial.focus(), 50);
+  }
+
+  function closeSearchPopup() {
+    if (!voterSearchModal) return;
+    voterSearchModal.hidden = true;
+    syncBodyLock();
+  }
+
+  if (openSerialSearchBtn) {
+    openSerialSearchBtn.addEventListener("click", openSearchPopup);
+  }
+  if (voterSearchModalClose) {
+    voterSearchModalClose.addEventListener("click", closeSearchPopup);
+  }
+  if (voterSearchModal) {
+    voterSearchModal.addEventListener("click", (e) => {
+      if (e.target === voterSearchModal) closeSearchPopup();
+    });
+  }
+
+  /* 4. Call Verification API from Popup -> Close Popup -> Show Results on Main Page */
   voterSearchForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const q = voterQuery.value.trim();
+    const serial = searchSerial.value.trim();
+    const name = searchName.value.trim();
+    const father = searchFather.value.trim();
+    const mother = searchMother.value.trim();
+    const voterNo = searchVoterNo.value.trim();
+    const dob = searchDob.value.trim();
     const ward = voterWardFilter.value.trim();
 
-    verifyError.hidden = true;
-    voterPrompt.hidden = true;
-    voterEmpty.hidden = true;
-    voterResultsGrid.hidden = true;
-    voterTableWrap.hidden = true;
-    resultsToolbar.hidden = true;
+    if (popupVerifyError) popupVerifyError.hidden = true;
 
-    if (q.length < 2) {
-      verifyError.textContent = "তথ্য যাচাই করতে কমপক্ষে ২টি অক্ষর বা সংখ্যা লিখুন।";
-      verifyError.hidden = false;
+    if (!serial && !name && !father && !mother && !voterNo && !dob) {
+      if (popupVerifyError) {
+        popupVerifyError.textContent = "অনুগ্রহ করে কমপক্ষে যেকোনো একটি ঘর পূরণ করে সার্চ করুন।";
+        popupVerifyError.hidden = false;
+      }
       return;
     }
 
     verifySubmitBtn.disabled = true;
-    verifySubmitBtn.textContent = "যাচাই হচ্ছে...";
+    verifySubmitBtn.textContent = "সার্চ হচ্ছে...";
 
     try {
-      const params = new URLSearchParams({ q });
+      const params = new URLSearchParams();
+      if (serial) params.set("serial", serial);
+      if (name) params.set("name", name);
+      if (father) params.set("father", father);
+      if (mother) params.set("mother", mother);
+      if (voterNo) params.set("voter_no", voterNo);
+      if (dob) params.set("dob", dob);
       if (ward) params.set("ward", ward);
+
       const res = await fetch(`/api/voters/verify?${params.toString()}`);
       const data = await res.json();
 
       if (!res.ok) {
-        verifyError.textContent = data.error || "তথ্য যাচাই করা যায়নি।";
-        verifyError.hidden = false;
+        if (popupVerifyError) {
+          popupVerifyError.textContent = data.error || "তথ্য যাচাই করা যায়নি।";
+          popupVerifyError.hidden = false;
+        }
         return;
       }
+
+      // Close popup and render results on the MAIN page
+      closeSearchPopup();
+      verifyError.hidden = true;
+      voterPrompt.hidden = true;
+      voterEmpty.hidden = true;
+      voterResultsGrid.hidden = true;
+      voterTableWrap.hidden = true;
+      resultsToolbar.hidden = true;
 
       lastIsDemo = Boolean(data.isDemo);
       lastResults = data.results || [];
@@ -226,20 +286,29 @@
       voterCountText.textContent = `মোট ${toBanglaDigits(data.matchCount)}টি ${modeLabel} পাওয়া গেছে${extraNote}`;
       resultsToolbar.hidden = false;
       renderCurrentResults();
+      resultsToolbar.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch {
-      verifyError.textContent = "সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।";
-      verifyError.hidden = false;
+      if (popupVerifyError) {
+        popupVerifyError.textContent = "সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।";
+        popupVerifyError.hidden = false;
+      }
     } finally {
       verifySubmitBtn.disabled = false;
-      verifySubmitBtn.textContent = "যাচাই করুন";
+      verifySubmitBtn.textContent = "সার্চ করুন";
     }
   });
 
   voterClearBtn.addEventListener("click", () => {
-    voterQuery.value = "";
+    searchSerial.value = "";
+    searchName.value = "";
+    searchFather.value = "";
+    searchMother.value = "";
+    searchVoterNo.value = "";
+    searchDob.value = "";
     voterWardFilter.value = "";
+    if (popupVerifyError) popupVerifyError.hidden = true;
     resetToPrompt();
-    voterQuery.focus();
+    if (searchSerial) searchSerial.focus();
   });
 
   /* 5. Printable Voter Slip Modal */
@@ -272,7 +341,7 @@
 
   function closeModal() {
     infoModal.hidden = true;
-    document.body.style.overflow = "";
+    syncBodyLock();
   }
 
   modalClose.addEventListener("click", closeModal);
@@ -280,7 +349,13 @@
     if (e.target === infoModal) closeModal();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !infoModal.hidden) closeModal();
+    if (e.key === "Escape") {
+      if (infoModal && !infoModal.hidden) {
+        closeModal();
+      } else if (voterSearchModal && !voterSearchModal.hidden) {
+        closeSearchPopup();
+      }
+    }
   });
 
   loadStats();

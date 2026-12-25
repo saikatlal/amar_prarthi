@@ -208,13 +208,25 @@ const server = http.createServer(async (req, res) => {
       }
       const rawQuery = (reqUrl.searchParams.get("q") || "").trim();
       const rawWard = (reqUrl.searchParams.get("ward") || "").trim();
-      if (rawQuery.length < 2) {
+      const serial = (reqUrl.searchParams.get("serial") || "").trim();
+      const name = (reqUrl.searchParams.get("name") || "").trim();
+      const father = (reqUrl.searchParams.get("father") || "").trim();
+      const mother = (reqUrl.searchParams.get("mother") || "").trim();
+      const voter_no = (reqUrl.searchParams.get("voter_no") || "").trim();
+      const dob = (reqUrl.searchParams.get("dob") || "").trim();
+
+      const hasFieldFilter = Boolean(serial || name || father || mother || voter_no || dob);
+      if (!hasFieldFilter && rawQuery.length < 2) {
         return sendJson(res, 400, {
-          error: "তথ্য যাচাই করতে অনুগ্রহ করে নাম, ভোটার নম্বর, এনআইডি বা এলাকার কমপক্ষে ২টি অক্ষর লিখুন।",
+          error: "তথ্য যাচাই করতে কমপক্ষে যেকোনো একটি ঘর পূরণ করুন অথবা ২টি অক্ষর লিখুন।",
           results: []
         });
       }
-      return sendJson(res, 200, await db.verifyVoters(rawQuery, rawWard, 25));
+      return sendJson(
+        res,
+        200,
+        await db.verifyVoters({ q: rawQuery, ward: rawWard, serial, name, father, mother, voter_no, dob }, rawWard, 25)
+      );
     }
 
     if (pathname === "/api/messages" && req.method === "POST") {

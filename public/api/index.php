@@ -142,36 +142,63 @@ try {
     if ($pathname === "/api/voters/verify" && $method === "GET") {
         $q = trim((string)($_GET["q"] ?? ""));
         $rawWard = trim((string)($_GET["ward"] ?? ""));
-        if (mb_strlen($q, "UTF-8") < 2) {
+        $serial = trim((string)($_GET["serial"] ?? ""));
+        $name = trim((string)($_GET["name"] ?? ""));
+        $father = trim((string)($_GET["father"] ?? ""));
+        $mother = trim((string)($_GET["mother"] ?? ""));
+        $voterNo = trim((string)($_GET["voter_no"] ?? ""));
+        $dob = trim((string)($_GET["dob"] ?? ""));
+
+        $hasFieldFilter = ($serial !== "" || $name !== "" || $father !== "" || $mother !== "" || $voterNo !== "" || $dob !== "");
+        if (!$hasFieldFilter && mb_strlen($q, "UTF-8") < 2) {
             sendJson(400, [
-                "error" => "তথ্য যাচাই করতে অনুগ্রহ করে নাম, ভোটার নম্বর, এনআইডি বা এলাকার কমপক্ষে ২টি অক্ষর লিখুন।",
+                "error" => "তথ্য যাচাই করতে কমপক্ষে যেকোনো একটি ঘর পূরণ করুন অথবা ২টি অক্ষর লিখুন।",
                 "results" => [],
             ]);
         }
+
         $ward = normalizeWard($rawWard);
-        $likeText = "%$q%";
-        $qDigits = preg_replace('/\s+/', '', toEnDigits($q));
         $conditions = [];
         $params = [];
         if ($ward !== "") {
             $conditions[] = "ward = ?";
             $params[] = $ward;
         }
-        $textOr = [
-            "name LIKE ?",
-            "father LIKE ?",
-            "mother LIKE ?",
-            "village LIKE ?",
-            "center LIKE ?",
-            "serial LIKE ?",
-        ];
-        array_push($params, $likeText, $likeText, $likeText, $likeText, $likeText, $likeText);
-        if (strlen($qDigits) >= 2) {
-            $textOr[] = "voter_no_norm LIKE ?";
-            $params[] = "%$qDigits%";
+        if ($serial !== "") {
+            $conditions[] = "(serial LIKE ? OR serial LIKE ?)";
+            $params[] = "%" . toBnDigits($serial) . "%";
+            $params[] = "%" . toEnDigits($serial) . "%";
         }
-        $conditions[] = "(" . implode(" OR ", $textOr) . ")";
-        $whereSql = implode(" AND ", $conditions);
+        if ($name !== "") { $conditions[] = "name LIKE ?"; $params[] = "%$name%"; }
+        if ($father !== "") { $conditions[] = "father LIKE ?"; $params[] = "%$father%"; }
+        if ($mother !== "") { $conditions[] = "mother LIKE ?"; $params[] = "%$mother%"; }
+        if ($voterNo !== "") {
+            $conditions[] = "voter_no_norm LIKE ?";
+            $params[] = "%" . preg_replace('/\s+/', '', toEnDigits($voterNo)) . "%";
+        }
+        if ($dob !== "") {
+            $conditions[] = "dob LIKE ?";
+            $params[] = "%" . toEnDigits($dob) . "%";
+        }
+        if ($q !== "") {
+            $likeText = "%$q%";
+            $qDigits = preg_replace('/\s+/', '', toEnDigits($q));
+            $textOr = [
+                "name LIKE ?",
+                "father LIKE ?",
+                "mother LIKE ?",
+                "village LIKE ?",
+                "center LIKE ?",
+                "serial LIKE ?",
+            ];
+            array_push($params, $likeText, $likeText, $likeText, $likeText, $likeText, $likeText);
+            if (strlen($qDigits) >= 2) {
+                $textOr[] = "voter_no_norm LIKE ?";
+                $params[] = "%$qDigits%";
+            }
+            $conditions[] = "(" . implode(" OR ", $textOr) . ")";
+        }
+        $whereSql = $conditions ? implode(" AND ", $conditions) : "1=0";
 
         $cntStmt = $pdo->prepare("SELECT COUNT(*) FROM voters WHERE $whereSql");
         $cntStmt->execute($params);

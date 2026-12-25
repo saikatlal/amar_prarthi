@@ -212,13 +212,12 @@ async function getStats() {
   };
 }
 
-async function verifyVoters(rawQuery, rawWard, limit = 25) {
-  const q = String(rawQuery || "").trim();
-  const ward = normalizeWard(rawWard);
-  const likeText = `%${q}%`;
-  const qDigits = toEnDigits(q).replace(/\s+/g, "");
-  const likeDigits = `%${qDigits}%`;
+async function verifyVoters(rawQueryOrFilters, rawWard = "", limit = 25) {
+  const filters = (rawQueryOrFilters && typeof rawQueryOrFilters === "object")
+    ? rawQueryOrFilters
+    : { q: rawQueryOrFilters, ward: rawWard };
 
+  const ward = normalizeWard(filters.ward || rawWard);
   const conditions = [];
   const params = [];
 
@@ -227,23 +226,51 @@ async function verifyVoters(rawQuery, rawWard, limit = 25) {
     params.push(ward);
   }
 
-  const textOr = [
-    "name LIKE ?",
-    "father LIKE ?",
-    "mother LIKE ?",
-    "village LIKE ?",
-    "center LIKE ?",
-    "serial LIKE ?"
-  ];
-  params.push(likeText, likeText, likeText, likeText, likeText, likeText);
+  const q = String(filters.q || "").trim();
+  const serial = String(filters.serial || "").trim();
+  const name = String(filters.name || "").trim();
+  const father = String(filters.father || "").trim();
+  const mother = String(filters.mother || "").trim();
+  const voterNo = String(filters.voter_no || "").trim();
+  const dob = String(filters.dob || "").trim();
 
-  if (qDigits.length >= 2) {
-    textOr.push("voter_no_norm LIKE ?");
-    params.push(likeDigits);
+  if (serial) {
+    conditions.push("(serial LIKE ? OR serial LIKE ?)");
+    params.push(`%${toBnDigits(serial)}%`, `%${toEnDigits(serial)}%`);
+  }
+  if (name) { conditions.push("name LIKE ?"); params.push(`%${name}%`); }
+  if (father) { conditions.push("father LIKE ?"); params.push(`%${father}%`); }
+  if (mother) { conditions.push("mother LIKE ?"); params.push(`%${mother}%`); }
+  if (voterNo) {
+    conditions.push("voter_no_norm LIKE ?");
+    params.push(`%${toEnDigits(voterNo).replace(/\s+/g, "")}%`);
+  }
+  if (dob) {
+    conditions.push("dob LIKE ?");
+    params.push(`%${toEnDigits(dob)}%`);
   }
 
-  conditions.push(`(${textOr.join(" OR ")})`);
-  const where = conditions.join(" AND ");
+  if (q) {
+    const likeText = `%${q}%`;
+    const qDigits = toEnDigits(q).replace(/\s+/g, "");
+    const textOr = [
+      "name LIKE ?",
+      "father LIKE ?",
+      "mother LIKE ?",
+      "village LIKE ?",
+      "center LIKE ?",
+      "serial LIKE ?"
+    ];
+    params.push(likeText, likeText, likeText, likeText, likeText, likeText);
+
+    if (qDigits.length >= 2) {
+      textOr.push("voter_no_norm LIKE ?");
+      params.push(`%${qDigits}%`);
+    }
+    conditions.push(`(${textOr.join(" OR ")})`);
+  }
+
+  const where = conditions.length ? conditions.join(" AND ") : "1=0";
 
   const [[countRow]] = await pool.execute(`SELECT COUNT(*) AS cnt FROM voters WHERE ${where}`, params);
   const safeLimit = Math.max(1, Math.min(100, Number(limit) || 25));
