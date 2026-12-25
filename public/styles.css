@@ -1254,24 +1254,41 @@ code {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 20px 22px;
-  margin-bottom: 20px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, rgba(6, 78, 59, 0.06), rgba(217, 119, 6, 0.08));
-  border: 1.5px solid rgba(6, 78, 59, 0.18);
+  gap: 18px;
+  padding: 24px 26px;
+  margin-bottom: 24px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--emerald-950), var(--emerald-800));
+  color: var(--white);
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  box-shadow: 0 14px 32px rgba(6, 78, 59, 0.16);
 }
 
 .voter-serial-launch-text h3 {
-  margin: 0 0 4px;
-  font-size: 1.2rem;
-  color: var(--emerald-950);
+  margin: 0 0 6px;
+  font-size: 1.32rem;
+  color: var(--gold-200);
 }
 
 .voter-serial-launch-text p {
   margin: 0;
-  font-size: 0.92rem;
-  color: var(--ink-muted);
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 58ch;
+}
+
+.voter-serial-launch .btn-primary {
+  background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+  color: var(--emerald-950);
+  border: none;
+  padding: 13px 24px;
+  font-size: 1rem;
+  box-shadow: 0 8px 20px rgba(217, 119, 6, 0.35);
+}
+
+.voter-serial-launch .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(217, 119, 6, 0.45);
 }
 
 .voter-serial-launch-actions {
