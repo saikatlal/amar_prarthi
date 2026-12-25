@@ -91,10 +91,13 @@
       const stats = await res.json();
       heroRecordCount.textContent = `${toBanglaDigits(stats.total)}টি`;
       heroRecordLabel.textContent = stats.isDemo ? "নমুনা রেকর্ড লোডকৃত" : "তালিকাভুক্ত ভোটার";
-      if (stats.isDemo) {
-        voterDataNotice.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>বর্তমানে <strong>নমুনা (ডেমো) ডেটা</strong> দিয়ে সার্ভার চালু আছে। নিরাপত্তার স্বার্থে বাহির থেকে তালিকা আপলোড বা পুরো তালিকা দেখা যায় না—শুধু <strong>নাম/ভোটার নম্বর</strong> লিখে যাচাই করা যাবে।</span>`;
-      } else {
-        voterDataNotice.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>নিরাপত্তার স্বার্থে বাহির থেকে পুরো ভোটার তালিকা দেখা বা পরিবর্তন করা যায় না। শুধু <strong>কমপক্ষে ২টি অক্ষর বা সংখ্যা</strong> লিখে নিজের ভোটার তথ্য ও ভোটকেন্দ্র যাচাই করুন।</span>`;
+      const subEl = voterDataNotice.querySelector(".voter-notice-sub");
+      if (subEl) {
+        if (stats.isDemo) {
+          subEl.innerHTML = `বর্তমানে <strong>নমুনা (ডেমো) ডেটা</strong> দিয়ে সার্ভার চালু আছে। নিরাপত্তার স্বার্থে বাহির থেকে তালিকা আপলোড বা পুরো তালিকা দেখা যায় না—শুধু <strong>নাম/ভোটার নম্বর</strong> লিখে যাচাই করা যাবে।`;
+        } else {
+          subEl.innerHTML = `নিরাপত্তার স্বার্থে বাহির থেকে পুরো ভোটার তালিকা দেখা বা পরিবর্তন করা যায় না। শুধু <strong>কমপক্ষে ২টি অক্ষর বা সংখ্যা</strong> লিখে নিজের ভোটার তথ্য ও ভোটকেন্দ্র যাচাই করুন।`;
+        }
       }
     } catch {
       heroRecordCount.textContent = "—";
