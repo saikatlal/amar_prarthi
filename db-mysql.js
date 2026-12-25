@@ -6,6 +6,7 @@
    ========================================================================== */
 
 const mysql = require("mysql2/promise");
+const { loadVotersFromExcel } = require("./excel-loader");
 
 const DEMO_VOTERS = [
   { id: "demo-1", serial: "০০১", name: "মোঃ আব্দুর রহিম (নমুনা)", father: "মৃত করিম উদ্দিন", mother: "মোছাঃ আমেনা বেগম", ward: "১", voter_no: "5201000101", village: "কুলাঘাট বাজার", center: "কুলাঘাট সরকারি প্রাথমিক বিদ্যালয়" },
@@ -76,37 +77,44 @@ async function insertManyVoters(list, replaceAll = false) {
       await conn.execute("DELETE FROM voters");
     }
     const now = new Date();
-    const sql = `
-      INSERT INTO voters
-      (id, serial, name, father, mother, ward, voter_no, village, center, voter_no_norm, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ON DUPLICATE KEY UPDATE
-        serial = VALUES(serial),
-        name = VALUES(name),
-        father = VALUES(father),
-        mother = VALUES(mother),
-        ward = VALUES(ward),
-        voter_no = VALUES(voter_no),
-        village = VALUES(village),
-        center = VALUES(center),
-        voter_no_norm = VALUES(voter_no_norm)
-    `;
-    for (const v of list) {
-      const wardNorm = normalizeWard(v.ward) || String(v.ward || "").trim();
-      const noNorm = toEnDigits(v.voter_no).replace(/\s+/g, "");
-      await conn.execute(sql, [
-        String(v.id),
-        String(v.serial || "").trim(),
-        String(v.name || "").trim(),
-        String(v.father || "").trim(),
-        String(v.mother || "").trim(),
-        wardNorm,
-        String(v.voter_no || "").trim(),
-        String(v.village || "").trim(),
-        String(v.center || "").trim(),
-        noNorm,
-        now
-      ]);
+    const CHUNK_SIZE = 500;
+    for (let i = 0; i < list.length; i += CHUNK_SIZE) {
+      const chunk = list.slice(i, i + CHUNK_SIZE);
+      const placeholders = chunk.map(() => "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").join(", ");
+      const sql = `
+        INSERT INTO voters
+        (id, serial, name, father, mother, ward, voter_no, village, center, voter_no_norm, created_at)
+        VALUES ${placeholders}
+        ON DUPLICATE KEY UPDATE
+          serial = VALUES(serial),
+          name = VALUES(name),
+          father = VALUES(father),
+          mother = VALUES(mother),
+          ward = VALUES(ward),
+          voter_no = VALUES(voter_no),
+          village = VALUES(village),
+          center = VALUES(center),
+          voter_no_norm = VALUES(voter_no_norm)
+      `;
+      const flatParams = [];
+      for (const v of chunk) {
+        const wardNorm = normalizeWard(v.ward) || String(v.ward || "").trim();
+        const noNorm = toEnDigits(v.voter_no).replace(/\s+/g, "");
+        flatParams.push(
+          String(v.id),
+          String(v.serial || "").trim(),
+          String(v.name || "").trim(),
+          String(v.father || "").trim(),
+          String(v.mother || "").trim(),
+          wardNorm,
+          String(v.voter_no || "").trim(),
+          String(v.village || "").trim(),
+          String(v.center || "").trim(),
+          noNorm,
+          now
+        );
+      }
+      await conn.query(sql, flatParams);
     }
     await conn.commit();
   } catch (err) {
@@ -165,10 +173,21 @@ async function init() {
   `);
 
   const [[countRow]] = await pool.execute("SELECT COUNT(*) AS cnt FROM voters");
-  if (Number(countRow.cnt) === 0) {
-    await insertManyVoters(DEMO_VOTERS, false);
-    await setMeta("is_demo", "1");
-    await setMeta("updated_at", new Date().toISOString());
+  const isDemo = (await getMeta("is_demo", "1")) === "1";
+  if (Number(countRow.cnt) === 0 || isDemo) {
+    const excelData = loadVotersFromExcel(normalizeWard);
+    if (excelData && excelData.voters.length > 0) {
+      await insertManyVoters(excelData.voters, true);
+      await setMeta("is_demo", "0");
+      await setMeta("excel_source", excelData.fileName);
+      await setMeta("updated_at", new Date().toISOString());
+      return;
+    }
+    if (Number(countRow.cnt) === 0) {
+      await insertManyVoters(DEMO_VOTERS, false);
+      await setMeta("is_demo", "1");
+      await setMeta("updated_at", new Date().toISOString());
+    }
   }
 }
 

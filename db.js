@@ -16,6 +16,7 @@ if (USE_MYSQL) {
   const fs = require("fs");
   const path = require("path");
   const { DatabaseSync } = require("node:sqlite");
+  const { loadVotersFromExcel } = require("./excel-loader");
 
   const DATA_DIR = path.resolve(__dirname, "data");
   const DB_FILE = path.join(DATA_DIR, "kulaghat.db");
@@ -116,6 +117,19 @@ if (USE_MYSQL) {
 
   async function init() {
     const cnt = sqlite.prepare("SELECT COUNT(*) AS cnt FROM voters").get().cnt;
+    const isDemo = getMeta("is_demo", "1") === "1";
+
+    if (cnt === 0 || isDemo) {
+      const excelData = loadVotersFromExcel(normalizeWard);
+      if (excelData && excelData.voters.length > 0) {
+        insertMany(excelData.voters, true);
+        setMeta("is_demo", "0");
+        setMeta("excel_source", excelData.fileName);
+        setMeta("updated_at", new Date().toISOString());
+        return;
+      }
+    }
+
     if (cnt > 0) return;
     if (fs.existsSync(LEGACY_JSON_FILE)) {
       try {
