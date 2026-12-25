@@ -157,10 +157,12 @@
   const formSuccess = document.getElementById("formSuccess");
   const resetFormBtn = document.getElementById("resetFormBtn");
 
-  feedbackForm.addEventListener("submit", (e) => {
+  feedbackForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("citizenName").value.trim();
     const phone = document.getElementById("citizenPhone").value.trim();
+    const ward = document.getElementById("citizenWard").value;
+    const topic = document.getElementById("citizenTopic").value;
     const message = document.getElementById("citizenMessage").value.trim();
 
     if (!name || !phone || !message) {
@@ -174,9 +176,30 @@
       return;
     }
 
+    const submitBtn = feedbackForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
     formError.hidden = true;
-    feedbackForm.hidden = true;
-    formSuccess.hidden = false;
+
+    try {
+      const res = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone, ward, topic, message })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        formError.textContent = data.error || "বার্তা পাঠানো যায়নি। পুনরায় চেষ্টা করুন।";
+        formError.hidden = false;
+        return;
+      }
+      feedbackForm.hidden = true;
+      formSuccess.hidden = false;
+    } catch {
+      formError.textContent = "সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। পরে আবার চেষ্টা করুন।";
+      formError.hidden = false;
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 
   resetFormBtn.addEventListener("click", () => {

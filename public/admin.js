@@ -11,8 +11,11 @@
   const adminDashboard = document.getElementById("adminDashboard");
 
   const adminTotal = document.getElementById("adminTotal");
+  const adminMsgCount = document.getElementById("adminMsgCount");
   const adminMode = document.getElementById("adminMode");
-  const adminUpdated = document.getElementById("adminUpdated");
+  const adminMessagesBody = document.getElementById("adminMessagesBody");
+  const noMessagesText = document.getElementById("noMessagesText");
+  const refreshMessagesBtn = document.getElementById("refreshMessagesBtn");
 
   const adminCsvInput = document.getElementById("adminCsvInput");
   const downloadSampleCsvBtn = document.getElementById("downloadSampleCsvBtn");
@@ -49,9 +52,39 @@
 
   function updateStats(stats) {
     adminTotal.textContent = `${toBanglaDigits(stats.total)}টি`;
-    adminMode.textContent = stats.isDemo ? "নমুনা (ডেমো)" : "আসল তালিকা";
-    adminUpdated.textContent = stats.updatedAt ? new Date(stats.updatedAt).toLocaleString("bn-BD") : "—";
+    if (adminMsgCount) adminMsgCount.textContent = `${toBanglaDigits(stats.totalMessages || 0)}টি`;
+    adminMode.textContent = stats.isDemo ? "SQLite • নমুনা" : "SQLite • আসল তালিকা";
   }
+
+  async function loadMessages() {
+    if (!adminMessagesBody) return;
+    const res = await fetch("/api/admin/messages");
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.stats) updateStats(data.stats);
+    const list = data.messages || [];
+    noMessagesText.hidden = list.length > 0;
+    adminMessagesBody.innerHTML = list.map((m) => `
+      <tr>
+        <td><strong>${escapeHtml(m.name)}</strong></td>
+        <td>${escapeHtml(m.phone)}</td>
+        <td>${escapeHtml([m.ward, m.topic].filter(Boolean).join(" • ") || "-")}</td>
+        <td>${escapeHtml(m.message)}</td>
+        <td>${escapeHtml(new Date(m.created_at).toLocaleString("bn-BD"))}</td>
+        <td><button type="button" class="btn-del btn-del-msg" data-id="${escapeHtml(m.id)}">মুছুন</button></td>
+      </tr>
+    `).join("");
+
+    adminMessagesBody.querySelectorAll(".btn-del-msg").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("বার্তাটি মুছে ফেলতে চান?")) return;
+        const delRes = await fetch(`/api/admin/messages/${encodeURIComponent(btn.dataset.id)}`, { method: "DELETE" });
+        if (delRes.ok) loadMessages();
+      });
+    });
+  }
+
+  if (refreshMessagesBtn) refreshMessagesBtn.addEventListener("click", loadMessages);
 
   function renderAdminTable() {
     const q = adminFilterInput.value.trim().toLowerCase();
@@ -90,6 +123,7 @@
     allVoters = data.voters || [];
     updateStats(data.stats);
     renderAdminTable();
+    loadMessages();
   }
 
   async function checkSession() {

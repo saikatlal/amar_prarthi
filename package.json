@@ -5,9 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build": "node --check server.js && node --check public/script.js && node --check public/voter-search.js && node --check public/admin.js"
+    "build": "node --check db.js && node --check server.js && node --check public/script.js && node --check public/voter-search.js && node --check public/admin.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.5"
   }
 }
