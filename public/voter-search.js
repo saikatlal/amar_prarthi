@@ -311,25 +311,33 @@
     if (searchSerial) searchSerial.focus();
   });
 
-  /* 5. Printable Voter Slip Modal */
+  /* 5. Printable A4 Voter Slip Modal */
   function openVoterSlip(v) {
     if (!v) return;
     modalEyebrow.textContent = lastIsDemo ? "নমুনা ভোটার স্লিপ" : "ভোটার তথ্য স্লিপ";
     modalTitle.textContent = v.name;
     modalBody.innerHTML = `
-      <div class="slip-box">
-        <div class="slip-row"><span>ক্রমিক</span><strong>${escapeHtml(v.serial || "-")}</strong></div>
-        <div class="slip-row"><span>নাম</span><strong>${escapeHtml(v.name || "-")}</strong></div>
-        <div class="slip-row"><span>পিতা/স্বামীর নাম</span><strong>${escapeHtml(v.father || "-")}</strong></div>
-        <div class="slip-row"><span>মাতার নাম</span><strong>${escapeHtml(v.mother || "-")}</strong></div>
-        <div class="slip-row"><span>ভোটার নাম্বার</span><strong>${escapeHtml(v.voter_no || "-")}</strong></div>
-        <div class="slip-row"><span>জন্ম তারিখ</span><strong>${escapeHtml(v.dob || "-")}</strong></div>
-        <div class="slip-row"><span>গ্রামঃ</span><strong>${escapeHtml(v.village || "-")}</strong></div>
+      <div class="slip-a4-sheet">
+        <div class="slip-header-banner">
+          <div class="slip-header-badge">ভোটার তথ্য স্লিপ • কুলাঘাট ইউনিয়ন পরিষদ</div>
+          <div class="slip-header-sub">সদর, লালমনিরহাট</div>
+        </div>
+        <div class="slip-box">
+          <div class="slip-row"><span>ক্রমিক</span><strong>${escapeHtml(v.serial || "-")}</strong></div>
+          <div class="slip-row"><span>নাম</span><strong>${escapeHtml(v.name || "-")}</strong></div>
+          <div class="slip-row"><span>পিতা/স্বামীর নাম</span><strong>${escapeHtml(v.father || "-")}</strong></div>
+          <div class="slip-row"><span>মাতার নাম</span><strong>${escapeHtml(v.mother || "-")}</strong></div>
+          <div class="slip-row"><span>ভোটার নাম্বার</span><strong>${escapeHtml(v.voter_no || "-")}</strong></div>
+          <div class="slip-row"><span>জন্ম তারিখ</span><strong>${escapeHtml(v.dob || "-")}</strong></div>
+          <div class="slip-row"><span>গ্রামঃ</span><strong>${escapeHtml(v.village || "-")}</strong></div>
+        </div>
+        <div class="slip-appeal-box">
+          <p class="slip-appeal-text">প্রিয় ভোটার আপনার গুরুত্বপূর্ন ভোট টি আপনাদের সকলের পরিচিত মোঃ ইদ্রিস আলী কে ঘোড়া মার্কায় ভোট দিন</p>
+        </div>
       </div>
-      <p class="slip-foot">কুলাঘাট ইউনিয়ন পরিষদ, সদর, লালমনিরহাট • মোঃ ইদ্রিস আলী</p>
       <div class="slip-actions">
         <button type="button" class="btn-secondary" id="closeSlipBtn">বন্ধ করুন</button>
-        <button type="button" class="btn-primary" id="printSlipBtn">স্লিপ প্রিন্ট করুন</button>
+        <button type="button" class="btn-primary" id="printSlipBtn">A4 স্লিপ প্রিন্ট করুন</button>
       </div>
     `;
     infoModal.hidden = false;
