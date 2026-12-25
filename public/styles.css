@@ -3399,3 +3399,190 @@ code {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   Single Hero Voting Animation Behind Candidate + Footer Credit Styling
+   ========================================================================== */
+
+.hero-single {
+  padding: 58px 0 116px;
+}
+
+.vote-anim-stage {
+  position: absolute;
+  inset: -24px -52px 24px -52px;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Expanding Vote Ripple Waves Behind the Cutout */
+.vote-ripple {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  border-radius: 50%;
+  border: 2px solid rgba(242, 201, 76, 0.34);
+  transform: translate(-50%, -50%) scale(0.55);
+  opacity: 0;
+  animation: voteRipple 4.4s ease-out infinite;
+}
+
+.vr-1 { width: 320px; height: 320px; }
+.vr-2 { width: 320px; height: 320px; animation-delay: 2.2s; border-color: rgba(16, 185, 129, 0.42); }
+
+@keyframes voteRipple {
+  0% { transform: translate(-50%, -50%) scale(0.55); opacity: 0.72; }
+  100% { transform: translate(-50%, -50%) scale(1.42); opacity: 0; }
+}
+
+/* Ballot Drop Lanes (Left & Right flanking behind shoulders) */
+.ballot-drop-lane {
+  position: absolute;
+  bottom: 48px;
+  width: 78px;
+  height: 230px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.lane-left {
+  left: 0;
+  transform: rotate(-4deg);
+}
+
+.lane-right {
+  right: 0;
+  transform: rotate(4deg);
+}
+
+.ballot-paper {
+  position: absolute;
+  width: 42px;
+  height: 54px;
+  bottom: 42px;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.32));
+  opacity: 0;
+}
+
+.ballot-paper svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bp-1 {
+  animation: ballotDropLeft 3.8s cubic-bezier(0.32, 0, 0.2, 1) infinite;
+}
+
+.bp-2 {
+  animation: ballotDropRight 3.8s 1.9s cubic-bezier(0.32, 0, 0.2, 1) infinite;
+}
+
+@keyframes ballotDropLeft {
+  0% { transform: translateY(-135px) rotate(-14deg) scale(0.95); opacity: 0; }
+  16% { transform: translateY(-115px) rotate(-8deg) scale(1); opacity: 1; }
+  52% { transform: translateY(-58px) rotate(-2deg) scale(0.98); opacity: 1; }
+  76% { transform: translateY(16px) rotate(0deg) scale(0.86); opacity: 0.92; }
+  88% { transform: translateY(34px) rotate(0deg) scale(0.76); opacity: 0; }
+  100% { transform: translateY(34px) scale(0.76); opacity: 0; }
+}
+
+@keyframes ballotDropRight {
+  0% { transform: translateY(-135px) rotate(14deg) scale(0.95); opacity: 0; }
+  16% { transform: translateY(-115px) rotate(8deg) scale(1); opacity: 1; }
+  52% { transform: translateY(-58px) rotate(2deg) scale(0.98); opacity: 1; }
+  76% { transform: translateY(16px) rotate(0deg) scale(0.86); opacity: 0.92; }
+  88% { transform: translateY(34px) rotate(0deg) scale(0.76); opacity: 0; }
+  100% { transform: translateY(34px) scale(0.76); opacity: 0; }
+}
+
+.ballot-box-mini {
+  position: relative;
+  z-index: 3;
+  width: 74px;
+  height: 52px;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.36));
+  animation: boxPulse 3.8s ease-in-out infinite;
+}
+
+.lane-right .ballot-box-mini {
+  animation-delay: 1.9s;
+}
+
+@keyframes boxPulse {
+  0%, 66%, 100% { transform: scale(1); }
+  76% { transform: scale(1.09, 0.95); }
+  84% { transform: scale(0.98, 1.03); }
+}
+
+/* Rising Gold / Emerald Checkmark Sparks */
+.vote-tick {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #022319;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  box-shadow: 0 6px 16px rgba(242, 201, 76, 0.45);
+  opacity: 0;
+  animation: tickRise 4.2s ease-out infinite;
+}
+
+.vt-1 { left: 10px; top: 34%; animation-delay: 0.4s; }
+.vt-2 { right: 8px; top: 28%; background: linear-gradient(135deg, #34d399, #10b981); color: #fff; animation-delay: 1.6s; }
+.vt-3 { left: 16%; top: 10%; width: 24px; height: 24px; font-size: 0.85rem; animation-delay: 2.8s; }
+.vt-4 { right: 16%; top: 8%; width: 24px; height: 24px; font-size: 0.85rem; background: linear-gradient(135deg, #fb7185, #dc2626); color: #fff; animation-delay: 3.4s; }
+
+@keyframes tickRise {
+  0% { transform: translateY(20px) scale(0.6); opacity: 0; }
+  20% { opacity: 1; transform: translateY(0) scale(1); }
+  80% { opacity: 0.85; transform: translateY(-34px) scale(1.05); }
+  100% { opacity: 0; transform: translateY(-56px) scale(0.8); }
+}
+
+/* Footer Credit Highlight */
+.footer-credit {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.footer-credit strong {
+  color: var(--gold-400);
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 920px) {
+  .vote-anim-stage {
+    inset: -14px -18px 20px -18px;
+  }
+  .ballot-drop-lane {
+    width: 60px;
+    height: 185px;
+    bottom: 42px;
+  }
+  .ballot-box-mini {
+    width: 58px;
+    height: 40px;
+  }
+  .ballot-paper {
+    width: 34px;
+    height: 44px;
+    bottom: 32px;
+  }
+  .vr-1, .vr-2 {
+    width: 240px;
+    height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vote-ripple, .ballot-paper, .ballot-box-mini, .vote-tick {
+    animation: none !important;
+  }
+}

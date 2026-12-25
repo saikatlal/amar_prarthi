@@ -69,14 +69,13 @@
   </header>
 
   <main>
-    <!-- Premium 3-Slide Hero Showcase -->
-    <section class="hero hero-slider-section" id="home" aria-roledescription="carousel" aria-label="প্রধান স্লাইডার">
+    <!-- Single Hero Showcase with Voting Animation Behind Candidate -->
+    <section class="hero hero-slider-section hero-single" id="home" aria-label="প্রধান পরিচিতি">
       <div class="hero-lattice" aria-hidden="true"></div>
       <div class="hero-glow hero-glow-gold" aria-hidden="true"></div>
       <div class="hero-glow hero-glow-emerald" aria-hidden="true"></div>
 
       <div class="hero-slides" id="heroSlides">
-        <!-- Slide 1: Candidate Spotlight -->
         <article class="hero-slide active" data-slide="0" aria-hidden="false">
           <div class="container hero-grid">
             <div class="hero-content">
@@ -128,6 +127,59 @@
               <div class="candidate-showcase">
                 <div class="cs-orbit-ring" aria-hidden="true"></div>
                 <div class="cs-backlight" aria-hidden="true"></div>
+
+                <!-- Animated Voting Scene Behind the Candidate -->
+                <div class="vote-anim-stage" aria-hidden="true">
+                  <span class="vote-ripple vr-1"></span>
+                  <span class="vote-ripple vr-2"></span>
+
+                  <!-- Left Floating Ballot -> Drop into Left Slot -->
+                  <div class="ballot-drop-lane lane-left">
+                    <div class="ballot-paper bp-1">
+                      <svg viewBox="0 0 40 52" fill="none">
+                        <rect x="2" y="2" width="36" height="48" rx="4" fill="#fffdf5" stroke="#d4a017" stroke-width="2.5"/>
+                        <path d="M9 14H31M9 22H24" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="20" cy="34" r="8" fill="#e6f7f1" stroke="#059669" stroke-width="2"/>
+                        <path d="M16 34L19 37L24.5 31" stroke="#059669" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                    <div class="ballot-box-mini">
+                      <svg viewBox="0 0 74 52" fill="none">
+                        <rect x="8" y="4" width="58" height="10" rx="3" fill="#065f46" stroke="#f2c94c" stroke-width="2"/>
+                        <rect x="21" y="7" width="32" height="4" rx="2" fill="#021f16"/>
+                        <rect x="12" y="14" width="50" height="34" rx="4" fill="#053828" stroke="#f2c94c" stroke-width="2"/>
+                        <path d="M30 31L35 36L45 25" stroke="#f2c94c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <!-- Right Floating Ballot -> Drop into Right Slot -->
+                  <div class="ballot-drop-lane lane-right">
+                    <div class="ballot-paper bp-2">
+                      <svg viewBox="0 0 40 52" fill="none">
+                        <rect x="2" y="2" width="36" height="48" rx="4" fill="#fffdf5" stroke="#d4a017" stroke-width="2.5"/>
+                        <path d="M9 14H31M9 22H24" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="20" cy="34" r="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+                        <path d="M16 34L19 37L24.5 31" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                    <div class="ballot-box-mini">
+                      <svg viewBox="0 0 74 52" fill="none">
+                        <rect x="8" y="4" width="58" height="10" rx="3" fill="#065f46" stroke="#f2c94c" stroke-width="2"/>
+                        <rect x="21" y="7" width="32" height="4" rx="2" fill="#021f16"/>
+                        <rect x="12" y="14" width="50" height="34" rx="4" fill="#053828" stroke="#f2c94c" stroke-width="2"/>
+                        <path d="M30 31L35 36L45 25" stroke="#f2c94c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <!-- Rising Checkmark Confirmation Particles -->
+                  <span class="vote-tick vt-1">✓</span>
+                  <span class="vote-tick vt-2">✓</span>
+                  <span class="vote-tick vt-3">✓</span>
+                  <span class="vote-tick vt-4">✓</span>
+                </div>
+
                 <div class="cs-backdrop-box" aria-hidden="true">
                   <div class="cs-corner cs-tl"></div>
                   <div class="cs-corner cs-tr"></div>
@@ -148,90 +200,6 @@
             </div>
           </div>
         </article>
-
-        <!-- Slide 2: Education & Community Service (Real Facebook Photo) -->
-        <article class="hero-slide" data-slide="1" aria-hidden="true">
-          <div class="container hero-grid">
-            <div class="hero-content">
-              <div class="nomination-pill pill-sky">
-                <span class="pill-accent" aria-hidden="true"></span>
-                <span>জনসেবা ও শিক্ষার পাশে সবসময়</span>
-              </div>
-
-              <h2 class="hero-title hero-slide-h2">শিক্ষা ও উন্নয়নে একসাথে পথচলা</h2>
-              <p class="hero-role">কুলাঘাটবাসীর ভালোবাসাই সবচেয়ে বড় শক্তি</p>
-              <div class="hero-divider" aria-hidden="true"></div>
-
-              <blockquote class="hero-quote">
-                “মাদকমুক্ত সমাজ, মানসম্মত শিক্ষা, টেকসই সড়ক এবং সবার জন্য সমান ও হয়রানিমুক্ত সেবা নিশ্চিত করাই আমার মূল অঙ্গীকার।”
-              </blockquote>
-
-              <div class="hero-actions">
-                <a href="#gallery" class="btn-gold">
-                  <span>গ্যালারি ও কার্যক্রম দেখুন</span>
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </a>
-                <a href="/voter-search" class="btn-hero-ghost">
-                  <span>ভোটার তথ্য সার্চ</span>
-                </a>
-              </div>
-            </div>
-
-            <div class="hero-visual">
-              <div class="slide-photo-frame">
-                <img src="assets/fb/fb-03-gathering.jpg" alt="পাঠ্যপুস্তক বিতরণ ও অভিভাবক সমাবেশে মোঃ ইদ্রিস আলী" loading="lazy">
-                <span class="slide-photo-tag">পাঠ্যপুস্তক বিতরণ ও অভিভাবক সমাবেশ</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Slide 3: People's Love & Quick Voter Search -->
-        <article class="hero-slide" data-slide="2" aria-hidden="true">
-          <div class="container hero-grid">
-            <div class="hero-content">
-              <div class="nomination-pill pill-crimson">
-                <span class="pill-accent" aria-hidden="true"></span>
-                <span>নির্বাচনী তথ্য সহায়তা</span>
-              </div>
-
-              <h2 class="hero-title hero-slide-h2">সহজেই আপনার ভোটকেন্দ্র যাচাই করুন</h2>
-              <p class="hero-role">দ্রুত, নিরাপদ ও প্রিন্টেবল ভোটার তথ্য স্লিপ</p>
-              <div class="hero-divider" aria-hidden="true"></div>
-
-              <blockquote class="hero-quote">
-                “নাম, ভোটার নম্বর অথবা ওয়ার্ড লিখে মুহূর্তেই আপনার নির্ধারিত ভোটকেন্দ্রের নাম জেনে নিন এবং তথ্য স্লিপ প্রিন্ট করুন।”
-              </blockquote>
-
-              <div class="hero-actions">
-                <a href="/voter-search" class="btn-gold btn-voter-pulse">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-                  <span>এখনই ভোটার তথ্য যাচাই করুন</span>
-                </a>
-                <a href="#contact" class="btn-hero-ghost">
-                  <span>যোগাযোগ করুন</span>
-                </a>
-              </div>
-            </div>
-
-            <div class="hero-visual">
-              <div class="slide-photo-frame">
-                <img src="assets/fb/fb-09-rally.jpg" alt="কুলাঘাটবাসীর ব্যাপক উপস্থিতিতে মোঃ ইদ্রিস আলী" loading="lazy">
-                <span class="slide-photo-tag">কুলাঘাটবাসীর ভালোবাসা ও উপস্থিতিতে</span>
-              </div>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <!-- Slider Controls -->
-      <button type="button" class="hero-arrow hero-prev" id="heroPrev" aria-label="পূর্ববর্তী স্লাইড">‹</button>
-      <button type="button" class="hero-arrow hero-next" id="heroNext" aria-label="পরবর্তী স্লাইড">›</button>
-
-      <div class="hero-dots" role="tablist" aria-label="স্লাইড নির্বাচন">
-        <button type="button" class="hero-dot active" data-goto="0" role="tab" aria-selected="true" aria-label="স্লাইড ১"><span></span></button>
-        <button type="button" class="hero-dot" data-goto="1" role="tab" aria-selected="false" aria-label="স্লাইড ২"><span></span></button>
-        <button type="button" class="hero-dot" data-goto="2" role="tab" aria-selected="false" aria-label="স্লাইড ৩"><span></span></button>
       </div>
 
       <!-- Smooth Botanical Curve Divider -->
@@ -780,6 +748,7 @@
 
       <div class="footer-bottom">
         <p>© ২০২৬ মোঃ ইদ্রিস আলী — সর্বস্বত্ব সংরক্ষিত।</p>
+        <p class="footer-credit">সফটওয়্যার পরিকল্পনা ও উন্নয়নঃ <strong>Md Sayhan Saikat</strong></p>
         <p>কুলাঘাট ইউনিয়ন পরিষদ, সদর, লালমনিরহাট</p>
       </div>
     </div>
