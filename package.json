@@ -5,9 +5,12 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build": "node --check db.js && node --check server.js && node --check public/script.js && node --check public/voter-search.js && node --check public/admin.js"
+    "build": "node --check db-mysql.js && node --check db.js && node --check server.js && node --check public/script.js && node --check public/voter-search.js && node --check public/admin.js"
   },
   "engines": {
     "node": ">=22.5"
+  },
+  "dependencies": {
+    "mysql2": "^3.27.0"
   }
 }

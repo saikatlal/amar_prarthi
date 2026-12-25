@@ -32,6 +32,11 @@ CREATE TABLE IF NOT EXISTS messages (
   INDEX idx_messages_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  token VARCHAR(128) PRIMARY KEY,
+  expires_at BIGINT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS meta (
   `key` VARCHAR(64) PRIMARY KEY,
   `value` TEXT NOT NULL

@@ -1,10 +1,8 @@
 /* ==========================================================================
    মোঃ ইদ্রিস আলী — কুলাঘাট ইউনিয়ন পরিষদ, সদর, লালমনিরহাট
-   Pure Node.js Server powered by built-in SQLite (db.js -> data/kulaghat.db)
-   - Serves public website strictly from ./public
-   - Clean extension-less URLs (/, /voter-search, /admin) with 301 redirects
-   - Public API: read-only voter verification + citizen message submission
-   - Protected Admin API: auth-gated CSV upload, voter CRUD & messages inbox
+   Pure Node.js Server with Dual Database Support:
+   - Hostnin MySQL (mysql2) when DB_HOST / MYSQL_HOST / DATABASE_URL is set
+   - Automatic SQLite fallback (data/kulaghat.db) for local testing
    ========================================================================== */
 
 const http = require("http");
@@ -17,8 +15,8 @@ const PORT = Number(process.env.PORT) || 4173;
 const HOST = process.env.HOST || "0.0.0.0";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Kulaghat@2026";
 const PUBLIC_DIR = path.resolve(__dirname, "public");
-const MAX_BODY_BYTES = 10 * 1024 * 1024; // 10 MB max
-const SESSION_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+const MAX_BODY_BYTES = 10 * 1024 * 1024;
+const SESSION_TTL_MS = 6 * 60 * 60 * 1000;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_VERIFY = 60;
 const RATE_LIMIT_MAX_MSG = 10;
@@ -63,7 +61,7 @@ function parseCookies(req) {
   return out;
 }
 
-function isAuthenticated(req) {
+async function isAuthenticated(req) {
   const cookies = parseCookies(req);
   return db.isValidSession(cookies.admin_session);
 }
@@ -117,15 +115,10 @@ function parseCsvLine(line) {
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
     if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        cur += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
+      if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+      else { inQuotes = !inQuotes; }
     } else if (ch === "," && !inQuotes) {
-      out.push(cur.trim());
-      cur = "";
+      out.push(cur.trim()); cur = "";
     } else {
       cur += ch;
     }
@@ -170,47 +163,50 @@ function parseCsvToVoters(csvText) {
   return parsed;
 }
 
-/* ==========================================================================
-   HTTP Request Router
-   ========================================================================== */
+let initPromise = db.init().catch((err) => {
+  console.error("Database initialization failed:", err.message);
+  throw err;
+});
+
 const server = http.createServer(async (req, res) => {
+  try {
+    await initPromise;
+  } catch (err) {
+    return sendJson(res, 500, { error: "ডেটাবেজ সংযোগে সমস্যা হয়েছে: " + err.message });
+  }
+
   const reqUrl = new URL(req.url || "/", `http://${req.headers.host || HOST}`);
   const pathname = decodeURIComponent(reqUrl.pathname);
 
-  // ---- PUBLIC API ----
-  if (pathname === "/api/voters/stats" && req.method === "GET") {
-    return sendJson(res, 200, db.getStats());
-  }
-
-  if (pathname === "/api/voters/verify" && req.method === "GET") {
-    if (!checkRateLimit(req, "verify", RATE_LIMIT_MAX_VERIFY)) {
-      return sendJson(res, 429, { error: "অতিরিক্ত অনুরোধ পাঠানো হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।" });
+  try {
+    // ---- PUBLIC API ----
+    if (pathname === "/api/voters/stats" && req.method === "GET") {
+      return sendJson(res, 200, await db.getStats());
     }
 
-    const rawQuery = (reqUrl.searchParams.get("q") || "").trim();
-    const rawWard = (reqUrl.searchParams.get("ward") || "").trim();
-
-    if (rawQuery.length < 2) {
-      return sendJson(res, 400, {
-        error: "তথ্য যাচাই করতে অনুগ্রহ করে নাম, ভোটার নম্বর, এনআইডি বা এলাকার কমপক্ষে ২টি অক্ষর লিখুন।",
-        results: []
-      });
+    if (pathname === "/api/voters/verify" && req.method === "GET") {
+      if (!checkRateLimit(req, "verify", RATE_LIMIT_MAX_VERIFY)) {
+        return sendJson(res, 429, { error: "অতিরিক্ত অনুরোধ পাঠানো হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।" });
+      }
+      const rawQuery = (reqUrl.searchParams.get("q") || "").trim();
+      const rawWard = (reqUrl.searchParams.get("ward") || "").trim();
+      if (rawQuery.length < 2) {
+        return sendJson(res, 400, {
+          error: "তথ্য যাচাই করতে অনুগ্রহ করে নাম, ভোটার নম্বর, এনআইডি বা এলাকার কমপক্ষে ২টি অক্ষর লিখুন।",
+          results: []
+        });
+      }
+      return sendJson(res, 200, await db.verifyVoters(rawQuery, rawWard, 25));
     }
 
-    const data = db.verifyVoters(rawQuery, rawWard, 25);
-    return sendJson(res, 200, data);
-  }
-
-  if (pathname === "/api/messages" && req.method === "POST") {
-    if (!checkRateLimit(req, "msg", RATE_LIMIT_MAX_MSG)) {
-      return sendJson(res, 429, { error: "অতিরিক্ত বার্তা পাঠানো হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।" });
-    }
-    try {
+    if (pathname === "/api/messages" && req.method === "POST") {
+      if (!checkRateLimit(req, "msg", RATE_LIMIT_MAX_MSG)) {
+        return sendJson(res, 429, { error: "অতিরিক্ত বার্তা পাঠানো হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।" });
+      }
       const body = await readJsonBody(req);
       const name = String(body.name || "").trim();
       const phone = String(body.phone || "").trim();
       const message = String(body.message || "").trim();
-
       if (!name || !phone || !message) {
         return sendJson(res, 400, { error: "অনুগ্রহ করে নাম, মোবাইল নম্বর এবং আপনার বার্তা পূরণ করুন।" });
       }
@@ -220,83 +216,56 @@ const server = http.createServer(async (req, res) => {
       if (message.length > 2000) {
         return sendJson(res, 400, { error: "বার্তা সর্বোচ্চ ২০০০ অক্ষরের মধ্যে রাখুন।" });
       }
-
-      const saved = db.addMessage({
-        name,
-        phone,
-        ward: body.ward || "",
-        topic: body.topic || "",
-        message
-      });
+      const saved = await db.addMessage({ name, phone, ward: body.ward || "", topic: body.topic || "", message });
       return sendJson(res, 201, { ok: true, id: saved.id });
-    } catch (err) {
-      return sendJson(res, 400, { error: err.message });
     }
-  }
 
-  // ---- ADMIN AUTH API ----
-  if (pathname === "/api/admin/status" && req.method === "GET") {
-    return sendJson(res, 200, { authenticated: isAuthenticated(req) });
-  }
+    // ---- ADMIN AUTH API ----
+    if (pathname === "/api/admin/status" && req.method === "GET") {
+      return sendJson(res, 200, { authenticated: await isAuthenticated(req) });
+    }
 
-  if (pathname === "/api/admin/login" && req.method === "POST") {
-    try {
+    if (pathname === "/api/admin/login" && req.method === "POST") {
       const body = await readJsonBody(req);
       if (!verifyPassword(body.password)) {
         return sendJson(res, 401, { error: "ভুল পাসওয়ার্ড! পুনরায় চেষ্টা করুন।" });
       }
       const token = crypto.randomBytes(32).toString("hex");
-      db.createSession(token, Date.now() + SESSION_TTL_MS);
+      await db.createSession(token, Date.now() + SESSION_TTL_MS);
       return sendJson(
-        res,
-        200,
-        { ok: true },
+        res, 200, { ok: true },
         { "Set-Cookie": `admin_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_MS / 1000}` }
       );
-    } catch (err) {
-      return sendJson(res, 400, { error: err.message });
-    }
-  }
-
-  if (pathname === "/api/admin/logout" && req.method === "POST") {
-    const cookies = parseCookies(req);
-    db.deleteSession(cookies.admin_session);
-    return sendJson(
-      res,
-      200,
-      { ok: true },
-      { "Set-Cookie": "admin_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0" }
-    );
-  }
-
-  // ---- PROTECTED ADMIN DATA API ----
-  if (pathname.startsWith("/api/admin/")) {
-    if (!isAuthenticated(req)) {
-      return sendJson(res, 401, { error: "অননুমোদিত প্রবেশাধিকার! অনুগ্রহ করে অ্যাডমিন লগইন করুন।" });
     }
 
-    if (pathname === "/api/admin/voters" && req.method === "GET") {
-      return sendJson(res, 200, { stats: db.getStats(), voters: db.getAllVoters() });
+    if (pathname === "/api/admin/logout" && req.method === "POST") {
+      await db.deleteSession(parseCookies(req).admin_session);
+      return sendJson(
+        res, 200, { ok: true },
+        { "Set-Cookie": "admin_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0" }
+      );
     }
 
-    if (pathname === "/api/admin/upload-csv" && req.method === "POST") {
-      try {
+    // ---- PROTECTED ADMIN DATA API ----
+    if (pathname.startsWith("/api/admin/")) {
+      if (!(await isAuthenticated(req))) {
+        return sendJson(res, 401, { error: "অননুমোদিত প্রবেশাধিকার! অনুগ্রহ করে অ্যাডমিন লগইন করুন।" });
+      }
+      if (pathname === "/api/admin/voters" && req.method === "GET") {
+        const [stats, voters] = await Promise.all([db.getStats(), db.getAllVoters()]);
+        return sendJson(res, 200, { stats, voters });
+      }
+      if (pathname === "/api/admin/upload-csv" && req.method === "POST") {
         const body = await readJsonBody(req);
         const parsed = parseCsvToVoters(body.csv || "");
-        const stats = db.replaceVoters(parsed);
-        return sendJson(res, 200, { ok: true, stats });
-      } catch (err) {
-        return sendJson(res, 400, { error: err.message });
+        return sendJson(res, 200, { ok: true, stats: await db.replaceVoters(parsed) });
       }
-    }
-
-    if (pathname === "/api/admin/voters" && req.method === "POST") {
-      try {
+      if (pathname === "/api/admin/voters" && req.method === "POST") {
         const body = await readJsonBody(req);
         if (!body.name || !String(body.name).trim()) {
           return sendJson(res, 400, { error: "ভোটারের নাম আবশ্যক।" });
         }
-        const curStats = db.getStats();
+        const curStats = await db.getStats();
         const newVoter = {
           id: `v-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
           serial: String(body.serial || db.toBnDigits(curStats.total + 1)).trim(),
@@ -308,42 +277,38 @@ const server = http.createServer(async (req, res) => {
           village: String(body.village || "").trim(),
           center: String(body.center || "").trim()
         };
-        const stats = db.addVoter(newVoter);
-        return sendJson(res, 201, { ok: true, voter: newVoter, stats });
-      } catch (err) {
-        return sendJson(res, 400, { error: err.message });
+        return sendJson(res, 201, { ok: true, voter: newVoter, stats: await db.addVoter(newVoter) });
       }
-    }
-
-    if (pathname.startsWith("/api/admin/voters/") && req.method === "DELETE") {
-      const id = pathname.slice("/api/admin/voters/".length);
-      if (!db.deleteVoter(id)) {
-        return sendJson(res, 404, { error: "ভোটার রেকর্ডটি পাওয়া যায়নি।" });
+      if (pathname.startsWith("/api/admin/voters/") && req.method === "DELETE") {
+        const id = pathname.slice("/api/admin/voters/".length);
+        if (!(await db.deleteVoter(id))) {
+          return sendJson(res, 404, { error: "ভোটার রেকর্ডটি পাওয়া যায়নি।" });
+        }
+        return sendJson(res, 200, { ok: true, stats: await db.getStats() });
       }
-      return sendJson(res, 200, { ok: true, stats: db.getStats() });
-    }
-
-    if (pathname === "/api/admin/reset-demo" && req.method === "POST") {
-      return sendJson(res, 200, { ok: true, stats: db.resetDemo() });
-    }
-
-    if (pathname === "/api/admin/messages" && req.method === "GET") {
-      return sendJson(res, 200, { messages: db.getMessages(), stats: db.getStats() });
-    }
-
-    if (pathname.startsWith("/api/admin/messages/") && req.method === "DELETE") {
-      const id = pathname.slice("/api/admin/messages/".length);
-      if (!db.deleteMessage(id)) {
-        return sendJson(res, 404, { error: "বার্তাটি পাওয়া যায়নি।" });
+      if (pathname === "/api/admin/reset-demo" && req.method === "POST") {
+        return sendJson(res, 200, { ok: true, stats: await db.resetDemo() });
       }
-      return sendJson(res, 200, { ok: true, stats: db.getStats() });
+      if (pathname === "/api/admin/messages" && req.method === "GET") {
+        const [messages, stats] = await Promise.all([db.getMessages(), db.getStats()]);
+        return sendJson(res, 200, { messages, stats });
+      }
+      if (pathname.startsWith("/api/admin/messages/") && req.method === "DELETE") {
+        const id = pathname.slice("/api/admin/messages/".length);
+        if (!(await db.deleteMessage(id))) {
+          return sendJson(res, 404, { error: "বার্তাটি পাওয়া যায়নি।" });
+        }
+        return sendJson(res, 200, { ok: true, stats: await db.getStats() });
+      }
+      return sendJson(res, 404, { error: "API রুট পাওয়া যায়নি।" });
     }
 
-    return sendJson(res, 404, { error: "API রুট পাওয়া যায়নি।" });
-  }
-
-  if (pathname.startsWith("/api/")) {
-    return sendJson(res, 404, { error: "অননুমোদিত অনুরোধ।" });
+    if (pathname.startsWith("/api/")) {
+      return sendJson(res, 404, { error: "অননুমোদিত অনুরোধ।" });
+    }
+  } catch (err) {
+    console.error("API error:", err.message);
+    return sendJson(res, 400, { error: err.message || "সার্ভার ত্রুটি।" });
   }
 
   // ---- CLEAN EXTENSION-LESS ROUTES & 301 REDIRECTS ----
@@ -365,7 +330,6 @@ const server = http.createServer(async (req, res) => {
     "/admin": "admin.html"
   };
 
-  // ---- STATIC FILE SERVING (STRICTLY FROM ./public) ----
   const relPath = routeMap[pathname] || pathname.replace(/^\/+/, "");
   const filePath = path.resolve(PUBLIC_DIR, relPath);
 
@@ -389,11 +353,17 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) {
-  server.listen(PORT, HOST, () => {
-    console.log(`Kulaghat Union Portal running at http://${HOST}:${PORT}`);
-    console.log(`Database: SQLite (${db.DB_FILE})`);
-    console.log(`Public Voter Verification: /voter-search | Admin Panel: /admin`);
-  });
+  initPromise
+    .then(() => {
+      server.listen(PORT, HOST, () => {
+        console.log(`Kulaghat Union Portal running at http://${HOST}:${PORT}`);
+        console.log(`Database Engine: ${db.engineName}`);
+        console.log(`Public Voter Verification: /voter-search | Admin Panel: /admin`);
+      });
+    })
+    .catch(() => {
+      process.exit(1);
+    });
 }
 
 module.exports = server;

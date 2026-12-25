@@ -53,7 +53,8 @@
   function updateStats(stats) {
     adminTotal.textContent = `${toBanglaDigits(stats.total)}টি`;
     if (adminMsgCount) adminMsgCount.textContent = `${toBanglaDigits(stats.totalMessages || 0)}টি`;
-    adminMode.textContent = stats.isDemo ? "SQLite • নমুনা" : "SQLite • আসল তালিকা";
+    const dbName = stats.engine && stats.engine.includes("MySQL") ? "MySQL" : "SQLite";
+    adminMode.textContent = stats.isDemo ? `${dbName} • নমুনা` : `${dbName} • আসল তালিকা`;
   }
 
   async function loadMessages() {
