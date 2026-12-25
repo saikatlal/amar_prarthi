@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>অ্যাডমিন প্যানেল | ভোটার তালিকা ব্যবস্থাপনা — কুলাঘাট ইউনিয়ন পরিষদ</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-container">
+      <a href="/" class="brand">
+        <span class="brand-crest" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 6V11.5C4 16.75 7.41 21.63 12 22.8C16.59 21.63 20 16.75 20 11.5V6L12 2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M8.8 11.8L11 14L15.6 9.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong class="brand-title">অ্যাডমিন প্যানেল</strong>
+          <span class="brand-subtitle">কুলাঘাট ইউনিয়ন পরিষদ • ভোটার ডেটা ব্যবস্থাপনা</span>
+        </span>
+      </a>
+
+      <div class="admin-nav-actions">
+        <a href="/voter-search" class="btn-secondary">পাবলিক যাচাই পেজ ↗</a>
+        <button type="button" class="btn-ghost-sm" id="logoutBtn" hidden>লগআউট</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="hero-lattice" aria-hidden="true"></div>
+      <div class="container">
+        <nav class="breadcrumb">
+          <a href="/">হোম</a>
+          <span>/</span>
+          <span>অ্যাডমিন প্যানেল</span>
+        </nav>
+        <h1>ভোটার তালিকা ব্যবস্থাপনা (Node.js)</h1>
+        <p>শুধুমাত্র অনুমোদিত অ্যাডমিন লগইন করে CSV আপলোড, নতুন ভোটার যোগ, সংশোধন বা মুছে ফেলতে পারবেন।</p>
+      </div>
+    </section>
+
+    <section class="section voter-page-section">
+      <div class="container">
+        <!-- Login Card -->
+        <div class="admin-login-card" id="loginCard">
+          <h2>অ্যাডমিন লগইন</h2>
+          <p>ভোটার তালিকা পরিচালনা করতে অ্যাডমিন পাসওয়ার্ড প্রদান করুন।</p>
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="adminPass">অ্যাডমিন পাসওয়ার্ড</label>
+              <input type="password" id="adminPass" placeholder="পাসওয়ার্ড লিখুন" required autocomplete="current-password">
+            </div>
+            <p class="form-error" id="loginError" role="alert" hidden></p>
+            <button type="submit" class="btn-primary btn-full">লগইন করুন →</button>
+          </form>
+        </div>
+
+        <!-- Authenticated Dashboard -->
+        <div id="adminDashboard" hidden>
+          <div class="admin-stats-row">
+            <div class="admin-stat-box">
+              <span class="as-label">মোট ভোটার রেকর্ড</span>
+              <strong id="adminTotal">০টি</strong>
+            </div>
+            <div class="admin-stat-box">
+              <span class="as-label">ডেটা অবস্থা</span>
+              <strong id="adminMode">নমুনা</strong>
+            </div>
+            <div class="admin-stat-box">
+              <span class="as-label">সর্বশেষ হালনাগাদ</span>
+              <strong id="adminUpdated">—</strong>
+            </div>
+          </div>
+
+          <div class="admin-grid">
+            <!-- CSV Upload Card -->
+            <div class="admin-card">
+              <h3>CSV ভোটার তালিকা আপলোড</h3>
+              <p>এক্সেল/গুগল শিট থেকে <strong>CSV (UTF-8)</strong> ফাইল আপলোড করলে তা সরাসরি সার্ভারে <code>data/voters.json</code>-এ সংরক্ষিত হবে।</p>
+              <p class="import-columns">কলাম: <code>serial, name, father, mother, ward, voter_no, village, center</code></p>
+              <div class="import-actions" style="justify-content:flex-start;">
+                <label class="btn-primary file-label" for="adminCsvInput">CSV ফাইল নির্বাচন ও আপলোড</label>
+                <input type="file" id="adminCsvInput" accept=".csv,text/csv" hidden>
+                <button type="button" class="btn-secondary" id="downloadSampleCsvBtn">নমুনা CSV</button>
+                <button type="button" class="btn-ghost-sm" id="resetDemoBtn">নমুনায় রিসেট</button>
+              </div>
+              <p class="import-status" id="csvStatus" hidden></p>
+            </div>
+
+            <!-- Single Voter Add Card -->
+            <div class="admin-card">
+              <h3>একটি নতুন ভোটার রেকর্ড যোগ করুন</h3>
+              <form id="addVoterForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="vSerial">ক্রমিক নং</label>
+                    <input type="text" id="vSerial" placeholder="যেমন: ০৬৩">
+                  </div>
+                  <div class="form-group">
+                    <label for="vWard">ওয়ার্ড নং</label>
+                    <input type="text" id="vWard" placeholder="১–৯">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="vName">ভোটার নাম *</label>
+                    <input type="text" id="vName" placeholder="পূর্ণ নাম" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="vNo">ভোটার নম্বর</label>
+                    <input type="text" id="vNo" placeholder="5201000...">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="vFather">পিতা / স্বামী</label>
+                    <input type="text" id="vFather" placeholder="পিতা বা স্বামীর নাম">
+                  </div>
+                  <div class="form-group">
+                    <label for="vMother">মাতার নাম</label>
+                    <input type="text" id="vMother" placeholder="মাতার নাম">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="vVillage">গ্রাম / এলাকা</label>
+                    <input type="text" id="vVillage" placeholder="এলাকার নাম">
+                  </div>
+                  <div class="form-group">
+                    <label for="vCenter">ভোটকেন্দ্র</label>
+                    <input type="text" id="vCenter" placeholder="কেন্দ্রের নাম">
+                  </div>
+                </div>
+                <p class="form-error" id="addError" hidden></p>
+                <p class="import-status" id="addSuccess" hidden></p>
+                <button type="submit" class="btn-primary">রেকর্ড যোগ করুন</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Full Table for Admin Only -->
+          <div class="admin-card" style="margin-top:24px;">
+            <div class="voter-results-toolbar">
+              <h3 style="margin:0;">সকল ভোটার রেকর্ড (শুধু অ্যাডমিনের জন্য দৃশ্যমান)</h3>
+              <input type="search" id="adminFilterInput" class="admin-filter-input" placeholder="নাম বা নম্বর দিয়ে ফিল্টার...">
+            </div>
+            <div class="voter-table-wrap">
+              <table class="voter-table">
+                <thead>
+                  <tr>
+                    <th>ক্রমিক</th>
+                    <th>নাম</th>
+                    <th>পিতা/স্বামী</th>
+                    <th>ভোটার নং</th>
+                    <th>ওয়ার্ড</th>
+                    <th>ভোটকেন্দ্র</th>
+                    <th>অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ভোটার তথ্য যাচাই ও সার্চ | মোঃ ইদ্রিস আলী — কুলাঘাট ইউনিয়ন পরিষদ</title>
+  <meta name="description" content="কুলাঘাট ইউনিয়ন পরিষদ, সদর, লালমনিরহাট — নাম, ভোটার নম্বর, এনআইডি বা ওয়ার্ড অনুযায়ী সহজেই আপনার ভোটার তথ্য ও ভোটকেন্দ্র যাচাই করুন।">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Scroll Reading Progress Bar -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Top Civic Announcement Ribbon -->
+  <div class="top-ribbon">
+    <div class="container top-ribbon-inner">
+      <p>
+        <span class="ribbon-dot" aria-hidden="true"></span>
+        আসন্ন কুলাঘাট ইউনিয়ন পরিষদ নির্বাচন • মনোনয়নপত্র দাখিল সম্পন্ন • সবার দোয়া ও সহযোগিতা কামনা করছি
+      </p>
+      <a href="https://www.facebook.com/Eddris.aliCharman" target="_blank" rel="noopener noreferrer" class="ribbon-fb">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5H16.5L17.5 9.5H14V7.5C14 6.47 14 5.5 16 5.5H17.5V2.14C17.174 2.097 15.943 2 14.643 2C11.928 2 10 3.657 10 6.7V9.5H7V13.5H10V22H14V13.5Z"/></svg>
+        <span>ফেসবুক পেজ</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Crisp Light Sticky Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-container">
+      <a href="/" class="brand" aria-label="মোঃ ইদ্রিস আলী হোম">
+        <span class="brand-crest" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 6V11.5C4 16.75 7.41 21.63 12 22.8C16.59 21.63 20 16.75 20 11.5V6L12 2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M8.8 11.8L11 14L15.6 9.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong class="brand-title">মোঃ ইদ্রিস আলী</strong>
+          <span class="brand-subtitle">কুলাঘাট ইউনিয়ন পরিষদ • সদর, লালমনিরহাট</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="primaryNav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="প্রধান নেভিগেশন">
+        <ul class="nav-list">
+          <li><a href="/" class="nav-link">হোম</a></li>
+          <li><a href="/#about" class="nav-link">বার্তা ও পরিচিতি</a></li>
+          <li><a href="/#development" class="nav-link">উন্নয়ন পরিকল্পনা</a></li>
+          <li><a href="/#services" class="nav-link">জনসেবা</a></li>
+          <li><a href="/#gallery" class="nav-link">গ্যালারি</a></li>
+          <li><a href="/#contact" class="nav-link">যোগাযোগ</a></li>
+          <li>
+            <a href="/voter-search" class="nav-cta-link current-page" aria-current="page">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span>ভোটার তথ্য সার্চ</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Compact Professional Page Hero -->
+    <section class="page-hero">
+      <div class="hero-lattice" aria-hidden="true"></div>
+      <div class="container page-hero-inner">
+        <div class="page-hero-text">
+          <nav class="breadcrumb" aria-label="ব্রেডক্রাম্ব">
+            <a href="/">হোম</a>
+            <span aria-hidden="true">/</span>
+            <span>ভোটার তথ্য সার্চ</span>
+          </nav>
+          <h1>ভোটার তথ্য যাচাই ও সার্চ</h1>
+          <p>কুলাঘাট ইউনিয়ন পরিষদ, সদর, লালমনিরহাট — আপনার নাম, ভোটার নম্বর অথবা পিতা/স্বামীর নাম লিখে শুধু নিজের ভোটার তথ্য ও ভোটকেন্দ্র যাচাই করুন এবং স্লিপ প্রিন্ট করুন।</p>
+        </div>
+
+        <div class="page-hero-stats">
+          <div class="pstat-card">
+            <strong id="heroRecordCount">...</strong>
+            <span id="heroRecordLabel">তালিকাভুক্ত রেকর্ড</span>
+          </div>
+          <div class="pstat-card">
+            <strong>৯টি ওয়ার্ড</strong>
+            <span>কুলাঘাট ইউনিয়ন</span>
+          </div>
+          <div class="pstat-card">
+            <strong>সুরক্ষিত</strong>
+            <span>শুধু যাচাই সুবিধা</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Read-Only Public Verification Console -->
+    <section class="section voter-page-section">
+      <div class="container">
+        <div class="voter-console">
+          <div class="voter-tabs">
+            <span class="voter-tab active" style="cursor:default;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L4 6V11.5C4 16.75 7.41 21.63 12 22.8C16.59 21.63 20 16.75 20 11.5V6L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.8 11.8L11 14L15.6 9.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>শুধুমাত্র ভোটার তথ্য যাচাই (Read-Only)</span>
+            </span>
+            <a href="https://services.nidw.gov.bd/" target="_blank" rel="noopener noreferrer" class="voter-tab-ext">
+              সরকারি NID পোর্টাল ↗
+            </a>
+          </div>
+
+          <div class="voter-panel">
+            <div class="voter-notice" id="voterDataNotice">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span>নিরাপত্তার স্বার্থে বাহির থেকে পুরো ভোটার তালিকা দেখা বা পরিবর্তন করা যায় না। শুধু <strong>কমপক্ষে ২টি অক্ষর বা সংখ্যা</strong> লিখে নিজের ভোটার তথ্য ও ভোটকেন্দ্র যাচাই করুন।</span>
+            </div>
+
+            <form class="voter-search-bar" id="voterSearchForm">
+              <div class="search-field search-field-wide">
+                <label for="voterQuery">নাম / ভোটার নম্বর / পিতা বা স্বামীর নাম / এলাকা</label>
+                <div class="input-icon-wrap">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  <input type="search" id="voterQuery" placeholder="যেমন: রহিম, 5201000101, করিম উদ্দিন..." autocomplete="off" required minlength="2">
+                </div>
+              </div>
+
+              <div class="search-field">
+                <label for="voterWardFilter">ওয়ার্ড নং (ঐচ্ছিক)</label>
+                <select id="voterWardFilter">
+                  <option value="">সকল ওয়ার্ড</option>
+                  <option value="১">ওয়ার্ড ০১</option>
+                  <option value="২">ওয়ার্ড ০২</option>
+                  <option value="৩">ওয়ার্ড ০৩</option>
+                  <option value="৪">ওয়ার্ড ০৪</option>
+                  <option value="৫">ওয়ার্ড ০৫</option>
+                  <option value="৬">ওয়ার্ড ০৬</option>
+                  <option value="৭">ওয়ার্ড ০৭</option>
+                  <option value="৮">ওয়ার্ড ০৮</option>
+                  <option value="৯">ওয়ার্ড ০৯</option>
+                </select>
+              </div>
+
+              <div class="search-actions">
+                <button type="submit" class="btn-primary" id="verifySubmitBtn">যাচাই করুন</button>
+                <button type="button" class="btn-ghost-sm" id="voterClearBtn">রিসেট</button>
+              </div>
+            </form>
+
+            <div class="voter-results-toolbar" id="resultsToolbar" hidden>
+              <span id="voterCountText" class="voter-count"></span>
+              <div class="view-toggle" role="group" aria-label="ফলাফল দেখার ধরন">
+                <button type="button" class="view-btn active" data-view="cards" aria-pressed="true">কার্ড ভিউ</button>
+                <button type="button" class="view-btn" data-view="table" aria-pressed="false">টেবিল ভিউ</button>
+              </div>
+            </div>
+
+            <!-- Initial Prompt Before Search -->
+            <div class="voter-empty" id="voterPrompt">
+              <p>তথ্য যাচাই করতে উপরের ঘরে আপনার নাম, ভোটার নম্বর বা এলাকার নাম লিখে “যাচাই করুন” বাটনে ক্লিক করুন।</p>
+              <span>নমুনা হিসেবে দেখতে লিখে দেখতে পারেন: <strong>রহিম</strong>, <strong>ফাতেমা</strong> বা <strong>5201000101</strong></span>
+            </div>
+
+            <!-- Error / Validation Banner -->
+            <div class="form-error" id="verifyError" role="alert" hidden></div>
+
+            <!-- Cards View -->
+            <div class="voter-results-grid" id="voterResultsGrid" hidden></div>
+
+            <!-- Table View -->
+            <div class="voter-table-wrap" id="voterTableWrap" hidden>
+              <table class="voter-table">
+                <thead>
+                  <tr>
+                    <th>ক্রমিক</th>
+                    <th>ভোটার নাম</th>
+                    <th>পিতা / স্বামী</th>
+                    <th>ভোটার নং</th>
+                    <th>ওয়ার্ড</th>
+                    <th>ভোটকেন্দ্র</th>
+                    <th>স্লিপ</th>
+                  </tr>
+                </thead>
+                <tbody id="voterTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="voter-empty" id="voterEmpty" hidden>
+              <p>আপনার অনুসন্ধানের সাথে মিলে এমন কোনো ভোটার তথ্য পাওয়া যায়নি।</p>
+              <span>সঠিক বানান, ভোটার নম্বর বা ভিন্ন ওয়ার্ড নির্বাচন করে পুনরায় চেষ্টা করুন।</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Step Guide -->
+        <div class="guide-section">
+          <div class="section-header center">
+            <span class="section-eyebrow">সহজ নির্দেশিকা</span>
+            <h2 class="section-title">কীভাবে ভোটার তথ্য যাচাই করবেন</h2>
+          </div>
+          <div class="steps-grid">
+            <article class="step-card">
+              <span class="step-num">১</span>
+              <h3>নাম বা ভোটার নম্বর লিখুন</h3>
+              <p>কমপক্ষে ২টি অক্ষর বা সংখ্যা লিখে সার্চ করুন; প্রয়োজনে ওয়ার্ড নম্বর ফিল্টার নির্বাচন করুন।</p>
+            </article>
+            <article class="step-card">
+              <span class="step-num">২</span>
+              <h3>নিজের তথ্য ও কেন্দ্র মিলিয়ে নিন</h3>
+              <p>কার্ড অথবা টেবিল ভিউতে আপনার ভোটার নম্বর, ক্রমিক নম্বর ও নির্ধারিত ভোটকেন্দ্রের নাম যাচাই করুন।</p>
+            </article>
+            <article class="step-card">
+              <span class="step-num">৩</span>
+              <h3>তথ্য স্লিপ প্রিন্ট করুন</h3>
+              <p>যেকোনো ফলাফলের পাশে থাকা <strong>তথ্য স্লিপ</strong> বাটনে ক্লিক করে প্রিন্ট বা পিডিএফ সেভ করে রাখুন।</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- FAQ / Important Info -->
+        <div class="faq-section">
+          <div class="faq-grid">
+            <article class="faq-item">
+              <h3>বাহির থেকে কি তালিকা পরিবর্তন করা যাবে?</h3>
+              <p>না। নিরাপত্তার জন্য শুধুমাত্র নির্ধারিত অ্যাডমিন প্যানেল থেকে পাসওয়ার্ড দিয়ে লগইন করে তালিকা আপলোড বা হালনাগাদ করা যায়।</p>
+            </article>
+            <article class="faq-item">
+              <h3>সরকারিভাবে ভোটার তালিকা কোথায় যাচাই করব?</h3>
+              <p>অফিসিয়াল NID ও ভোটার তথ্য যাচাইয়ের জন্য বাংলাদেশ নির্বাচন কমিশনের পোর্টাল <a href="https://services.nidw.gov.bd/" target="_blank" rel="noopener noreferrer" class="inline-link">services.nidw.gov.bd ↗</a> ভিজিট করুন।</p>
+            </article>
+            <article class="faq-item">
+              <h3>সহায়তার জন্য কার সাথে যোগাযোগ করব?</h3>
+              <p>তথ্য সংক্রান্ত যে কোনো প্রয়োজনে আমাদের <a href="/#contact" class="inline-link">যোগাযোগ পাতায়</a> বার্তা পাঠান অথবা অফিসিয়াল ফেসবুক পেজে যুক্ত থাকুন।</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="brand-footer">
+            <span class="brand-crest dark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L4 6V11.5C4 16.75 7.41 21.63 12 22.8C16.59 21.63 20 16.75 20 11.5V6L12 2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                <path d="M8.8 11.8L11 14L15.6 9.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <div>
+              <strong>মোঃ ইদ্রিস আলী</strong>
+              <span>বিএনপি মনোনীত চেয়ারম্যান পদপ্রার্থী</span>
+            </div>
+          </div>
+          <p class="footer-slogan">কুলাঘাট ইউনিয়ন পরিষদ • সদর, লালমনিরহাট</p>
+        </div>
+
+        <div class="footer-links">
+          <h4>দ্রুত লিংক</h4>
+          <ul>
+            <li><a href="/">হোম</a></li>
+            <li><a href="/voter-search">ভোটার তথ্য সার্চ</a></li>
+            <li><a href="/#about">বার্তা ও পরিচিতি</a></li>
+            <li><a href="/#pledges">আমার অঙ্গীকার</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links">
+          <h4>কার্যালয় ও ব্যবস্থাপনা</h4>
+          <ul>
+            <li><a href="/#development">উন্নয়ন পরিকল্পনা</a></li>
+            <li><a href="/#services">জনসেবা</a></li>
+            <li><a href="/#contact">যোগাযোগ</a></li>
+            <li><a href="/admin">অ্যাডমিন প্যানেল</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© ২০২৬ মোঃ ইদ্রিস আলী — সর্বস্বত্ব সংরক্ষিত।</p>
+        <p>কুলাঘাট ইউনিয়ন পরিষদ, সদর, লালমনিরহাট</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Printable Voter Slip Modal -->
+  <div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-panel">
+      <button type="button" class="modal-close" id="modalClose" aria-label="বন্ধ করুন">×</button>
+      <span class="modal-eyebrow" id="modalEyebrow">ভোটার তথ্য স্লিপ</span>
+      <h3 class="modal-title" id="modalTitle"></h3>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="উপরে ফিরে যান">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M12 5L6 11M12 5L18 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <script src="voter-search.js"></script>
+</body>
+</html>

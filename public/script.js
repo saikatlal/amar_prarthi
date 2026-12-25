@@ -1,0 +1,187 @@
+/* ==========================================================================
+   মোঃ ইদ্রিস আলী — হোম পেজ ইন্টারঅ্যাক্টিভ স্ক্রিপ্ট
+   (ভোটার তথ্য সার্চ আলাদা পাতা voter-search.html ও voter-search.js-এ স্থানান্তরিত)
+   ========================================================================== */
+
+(() => {
+  const header = document.getElementById("siteHeader");
+  const navToggle = document.getElementById("navToggle");
+  const primaryNav = document.getElementById("primaryNav");
+  const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+  const sections = Array.from(document.querySelectorAll("main section[id]"));
+
+  /* 1. Header Scroll State + Scroll Progress + Back-to-Top + Scroll-Spy */
+  const scrollProgress = document.getElementById("scrollProgress");
+  const backToTop = document.getElementById("backToTop");
+
+  function updateHeaderAndSpy() {
+    const y = window.scrollY;
+    header.classList.toggle("scrolled", y > 24);
+
+    if (scrollProgress) {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (y / docHeight) * 100) : 0;
+      scrollProgress.style.width = `${pct}%`;
+    }
+    if (backToTop) {
+      backToTop.classList.toggle("visible", y > 420);
+    }
+
+    let currentId = "home";
+    const offset = y + 150;
+    for (const section of sections) {
+      if (section.offsetTop <= offset) {
+        currentId = section.id;
+      }
+    }
+    if (currentId === "pledges") currentId = "about";
+
+    for (const link of navLinks) {
+      const target = link.getAttribute("href").replace("#", "");
+      link.classList.toggle("active", target === currentId);
+    }
+  }
+  window.addEventListener("scroll", updateHeaderAndSpy, { passive: true });
+  updateHeaderAndSpy();
+
+  if (backToTop) {
+    backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  }
+
+  /* 2. Mobile Navigation Drawer */
+  navToggle.addEventListener("click", () => {
+    const open = primaryNav.classList.toggle("open");
+    navToggle.classList.toggle("open", open);
+    navToggle.setAttribute("aria-expanded", String(open));
+  });
+  document.querySelectorAll(".primary-nav a").forEach((a) => {
+    a.addEventListener("click", () => {
+      primaryNav.classList.remove("open");
+      navToggle.classList.remove("open");
+      navToggle.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  /* 3. Staggered Scroll Reveal */
+  const reveals = document.querySelectorAll(".reveal");
+  // Auto-stagger sibling cards inside grids for smooth cascade motion
+  document.querySelectorAll(".pledges-grid, .dev-grid, .services-grid, .gallery-grid").forEach((grid) => {
+    grid.querySelectorAll(".reveal").forEach((card, i) => {
+      card.style.transitionDelay = `${Math.min(i * 65, 390)}ms`;
+    });
+  });
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+    );
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add("visible"));
+  }
+
+  /* 4. Development Plan Filter */
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const devCards = document.querySelectorAll(".dev-card");
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filter = btn.dataset.filter;
+      filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      devCards.forEach((card) => {
+        card.classList.toggle("hidden-card", filter !== "all" && card.dataset.category !== filter);
+      });
+    });
+  });
+
+  /* 5. Gallery Lightbox */
+  const galleryItems = Array.from(document.querySelectorAll(".gallery-item"));
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxCaption = document.getElementById("lightboxCaption");
+  const lightboxClose = document.getElementById("lightboxClose");
+  const lightboxPrev = document.getElementById("lightboxPrev");
+  const lightboxNext = document.getElementById("lightboxNext");
+  let activeGalleryIndex = 0;
+
+  function showGalleryImage(index) {
+    activeGalleryIndex = (index + galleryItems.length) % galleryItems.length;
+    const item = galleryItems[activeGalleryIndex];
+    const img = item.querySelector("img");
+    const cap = item.querySelector(".gallery-caption");
+    lightboxImg.src = img.currentSrc || img.src;
+    lightboxImg.alt = img.alt;
+    lightboxCaption.textContent = cap ? cap.textContent : img.alt;
+  }
+
+  galleryItems.forEach((item, idx) => {
+    item.addEventListener("click", () => {
+      showGalleryImage(idx);
+      lightbox.hidden = false;
+      document.body.style.overflow = "hidden";
+      lightboxClose.focus();
+    });
+  });
+
+  function closeLightbox() {
+    lightbox.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  lightboxClose.addEventListener("click", closeLightbox);
+  lightboxPrev.addEventListener("click", () => showGalleryImage(activeGalleryIndex - 1));
+  lightboxNext.addEventListener("click", () => showGalleryImage(activeGalleryIndex + 1));
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!lightbox.hidden) closeLightbox();
+    } else if (!lightbox.hidden) {
+      if (e.key === "ArrowLeft") showGalleryImage(activeGalleryIndex - 1);
+      if (e.key === "ArrowRight") showGalleryImage(activeGalleryIndex + 1);
+    }
+  });
+
+  /* 7. Citizen Feedback Form */
+  const feedbackForm = document.getElementById("feedbackForm");
+  const formError = document.getElementById("formError");
+  const formSuccess = document.getElementById("formSuccess");
+  const resetFormBtn = document.getElementById("resetFormBtn");
+
+  feedbackForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("citizenName").value.trim();
+    const phone = document.getElementById("citizenPhone").value.trim();
+    const message = document.getElementById("citizenMessage").value.trim();
+
+    if (!name || !phone || !message) {
+      formError.textContent = "অনুগ্রহ করে নাম, মোবাইল নম্বর এবং আপনার বার্তা পূরণ করুন।";
+      formError.hidden = false;
+      return;
+    }
+    if (phone.length < 8) {
+      formError.textContent = "অনুগ্রহ করে একটি সঠিক মোবাইল নম্বর লিখুন।";
+      formError.hidden = false;
+      return;
+    }
+
+    formError.hidden = true;
+    feedbackForm.hidden = true;
+    formSuccess.hidden = false;
+  });
+
+  resetFormBtn.addEventListener("click", () => {
+    feedbackForm.reset();
+    formSuccess.hidden = true;
+    feedbackForm.hidden = false;
+  });
+})();
