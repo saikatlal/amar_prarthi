@@ -53,6 +53,7 @@ if (USE_MYSQL) {
       name TEXT NOT NULL,
       father TEXT DEFAULT '',
       mother TEXT DEFAULT '',
+      dob TEXT DEFAULT '',
       ward TEXT DEFAULT '',
       voter_no TEXT DEFAULT '',
       village TEXT DEFAULT '',
@@ -83,12 +84,17 @@ if (USE_MYSQL) {
     );
   `);
 
+  const cols = sqlite.prepare("PRAGMA table_info(voters)").all().map((c) => c.name);
+  if (!cols.includes("dob")) {
+    sqlite.exec("ALTER TABLE voters ADD COLUMN dob TEXT DEFAULT ''");
+  }
+
   const getMetaStmt = sqlite.prepare("SELECT value FROM meta WHERE key = ?");
   const setMetaStmt = sqlite.prepare("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value");
   const insertVoterStmt = sqlite.prepare(`
     INSERT OR REPLACE INTO voters
-    (id, serial, name, father, mother, ward, voter_no, village, center, voter_no_norm, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    (id, serial, name, father, mother, dob, ward, voter_no, village, center, voter_no_norm, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   const getMeta = (k, f = "") => { const r = getMetaStmt.get(k); return r ? r.value : f; };
@@ -103,6 +109,7 @@ if (USE_MYSQL) {
         insertVoterStmt.run(
           String(v.id), String(v.serial || "").trim(), String(v.name || "").trim(),
           String(v.father || "").trim(), String(v.mother || "").trim(),
+          String(v.dob || "").trim(),
           normalizeWard(v.ward) || String(v.ward || "").trim(),
           String(v.voter_no || "").trim(), String(v.village || "").trim(),
           String(v.center || "").trim(), toEnDigits(v.voter_no).replace(/\s+/g, ""), now
@@ -118,12 +125,14 @@ if (USE_MYSQL) {
   async function init() {
     const cnt = sqlite.prepare("SELECT COUNT(*) AS cnt FROM voters").get().cnt;
     const isDemo = getMeta("is_demo", "1") === "1";
+    const hasDobData = getMeta("schema_version", "1") === "2";
 
-    if (cnt === 0 || isDemo) {
+    if (cnt === 0 || isDemo || !hasDobData) {
       const excelData = loadVotersFromExcel(normalizeWard);
       if (excelData && excelData.voters.length > 0) {
         insertMany(excelData.voters, true);
         setMeta("is_demo", "0");
+        setMeta("schema_version", "2");
         setMeta("excel_source", excelData.fileName);
         setMeta("updated_at", new Date().toISOString());
         return;
@@ -176,7 +185,7 @@ if (USE_MYSQL) {
       conds.push(`(${or.join(" OR ")})`);
       const where = conds.join(" AND ");
       const cnt = sqlite.prepare(`SELECT COUNT(*) AS cnt FROM voters WHERE ${where}`).get(...params).cnt;
-      const rows = sqlite.prepare(`SELECT serial, name, father, mother, ward, voter_no, village, center FROM voters WHERE ${where} ORDER BY serial ASC, name ASC LIMIT ?`).all(...params, limit);
+      const rows = sqlite.prepare(`SELECT serial, name, father, mother, dob, ward, voter_no, village, center FROM voters WHERE ${where} ORDER BY serial ASC, name ASC LIMIT ?`).all(...params, limit);
       return { isDemo: getMeta("is_demo", "1") === "1", matchCount: cnt, truncated: cnt > limit, results: rows };
     },
     async getAllVoters() {

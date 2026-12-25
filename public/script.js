@@ -296,13 +296,16 @@
           <article class="voter-card">
             <div class="voter-card-head">
               <h4>${escapeHtml(v.name)}</h4>
-              <span class="voter-ward-badge">ওয়ার্ড ${escapeHtml(v.ward || "-")}</span>
+              <span class="voter-ward-badge">ক্রমিক: ${escapeHtml(v.serial || "-")}</span>
             </div>
             <div class="voter-meta-list">
-              <span><strong>ভোটার নং:</strong> ${escapeHtml(v.voter_no || "-")}</span>
-              <span><strong>পিতা/স্বামী:</strong> ${escapeHtml(v.father || "-")}</span>
-              <span><strong>এলাকা:</strong> ${escapeHtml(v.village || "-")}</span>
-              <span><strong>কেন্দ্র:</strong> ${escapeHtml(v.center || "-")}</span>
+              <span><strong>ক্রমিক:</strong> ${escapeHtml(v.serial || "-")}</span>
+              <span><strong>নাম:</strong> ${escapeHtml(v.name || "-")}</span>
+              <span><strong>পিতা/স্বামীর নাম:</strong> ${escapeHtml(v.father || "-")}</span>
+              <span><strong>মাতার নাম:</strong> ${escapeHtml(v.mother || "-")}</span>
+              <span><strong>ভোটার নাম্বার:</strong> ${escapeHtml(v.voter_no || "-")}</span>
+              <span><strong>জন্ম তারিখ:</strong> ${escapeHtml(v.dob || "-")}</span>
+              <span><strong>গ্রামঃ</strong> ${escapeHtml(v.village || "-")}</span>
             </div>
             <button type="button" class="voter-slip-btn" data-voter-idx="${idx}">তথ্য স্লিপ দেখুন / প্রিন্ট</button>
           </article>
@@ -317,11 +320,12 @@
         .map((v, idx) => `
           <tr>
             <td>${escapeHtml(v.serial || "-")}</td>
-            <td><strong>${escapeHtml(v.name)}</strong></td>
+            <td><strong>${escapeHtml(v.name || "-")}</strong></td>
             <td>${escapeHtml(v.father || "-")}</td>
+            <td>${escapeHtml(v.mother || "-")}</td>
             <td>${escapeHtml(v.voter_no || "-")}</td>
-            <td><span class="voter-ward-badge">ওয়ার্ড ${escapeHtml(v.ward || "-")}</span></td>
-            <td>${escapeHtml(v.center || "-")}</td>
+            <td>${escapeHtml(v.dob || "-")}</td>
+            <td>${escapeHtml(v.village || "-")}</td>
             <td><button type="button" class="table-slip-btn" data-voter-idx="${idx}">স্লিপ</button></td>
           </tr>
         `)
@@ -333,59 +337,88 @@
     }
   }
 
-  if (voterSearchForm) {
-    voterSearchForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const q = voterQuery.value.trim();
-      const ward = voterWardFilter.value.trim();
+  let searchTimer = null;
 
-      verifyError.hidden = true;
-      voterPrompt.hidden = true;
-      voterEmpty.hidden = true;
-      voterResultsGrid.hidden = true;
-      voterTableWrap.hidden = true;
-      resultsToolbar.hidden = true;
+  async function performVoterSearch({ showMinLenError = true } = {}) {
+    const q = voterQuery.value.trim();
+    const ward = voterWardFilter.value.trim();
 
-      if (q.length < 2) {
+    verifyError.hidden = true;
+    voterPrompt.hidden = true;
+    voterEmpty.hidden = true;
+    voterResultsGrid.hidden = true;
+    voterTableWrap.hidden = true;
+    resultsToolbar.hidden = true;
+
+    if (q.length < 2) {
+      if (showMinLenError) {
         verifyError.textContent = "তথ্য যাচাই করতে কমপক্ষে ২টি অক্ষর বা সংখ্যা লিখুন।";
+        verifyError.hidden = false;
+      } else {
+        resetToPrompt();
+      }
+      return;
+    }
+
+    verifySubmitBtn.disabled = true;
+    verifySubmitBtn.textContent = "সার্চ হচ্ছে...";
+
+    try {
+      const params = new URLSearchParams({ q });
+      if (ward) params.set("ward", ward);
+      const res = await fetch(`/api/voters/verify?${params.toString()}`);
+      const data = await res.json();
+
+      if (!res.ok) {
+        verifyError.textContent = data.error || "তথ্য যাচাই করা যায়নি।";
         verifyError.hidden = false;
         return;
       }
 
-      verifySubmitBtn.disabled = true;
-      verifySubmitBtn.textContent = "সার্চ হচ্ছে...";
+      lastIsDemo = Boolean(data.isDemo);
+      lastResults = data.results || [];
 
-      try {
-        const params = new URLSearchParams({ q });
-        if (ward) params.set("ward", ward);
-        const res = await fetch(`/api/voters/verify?${params.toString()}`);
-        const data = await res.json();
+      if (lastResults.length === 0) {
+        voterEmpty.hidden = false;
+        return;
+      }
 
-        if (!res.ok) {
-          verifyError.textContent = data.error || "তথ্য যাচাই করা যায়নি।";
-          verifyError.hidden = false;
-          return;
-        }
+      const modeLabel = lastIsDemo ? "নমুনা ফলাফল" : "মিলে যাওয়া তথ্য";
+      const extraNote = data.truncated ? ` (প্রথম ${toBanglaDigits(lastResults.length)}টি প্রদর্শিত)` : "";
+      voterCountText.textContent = `মোট ${toBanglaDigits(data.matchCount)}টি ${modeLabel} পাওয়া গেছে${extraNote}`;
+      resultsToolbar.hidden = false;
+      renderCurrentResults();
+    } catch {
+      verifyError.textContent = "সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।";
+      verifyError.hidden = false;
+    } finally {
+      verifySubmitBtn.disabled = false;
+      verifySubmitBtn.textContent = "সার্চ করুন";
+    }
+  }
 
-        lastIsDemo = Boolean(data.isDemo);
-        lastResults = data.results || [];
+  if (voterSearchForm) {
+    voterSearchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearTimeout(searchTimer);
+      performVoterSearch({ showMinLenError: true });
+    });
+  }
 
-        if (lastResults.length === 0) {
-          voterEmpty.hidden = false;
-          return;
-        }
+  if (voterQuery) {
+    voterQuery.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        performVoterSearch({ showMinLenError: false });
+      }, 280);
+    });
+  }
 
-        const modeLabel = lastIsDemo ? "নমুনা ফলাফল" : "মিলে যাওয়া তথ্য";
-        const extraNote = data.truncated ? ` (প্রথম ${toBanglaDigits(lastResults.length)}টি প্রদর্শিত)` : "";
-        voterCountText.textContent = `মোট ${toBanglaDigits(data.matchCount)}টি ${modeLabel} পাওয়া গেছে${extraNote}`;
-        resultsToolbar.hidden = false;
-        renderCurrentResults();
-      } catch {
-        verifyError.textContent = "সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।";
-        verifyError.hidden = false;
-      } finally {
-        verifySubmitBtn.disabled = false;
-        verifySubmitBtn.textContent = "সার্চ করুন";
+  if (voterWardFilter) {
+    voterWardFilter.addEventListener("change", () => {
+      if (voterQuery && voterQuery.value.trim().length >= 2) {
+        clearTimeout(searchTimer);
+        performVoterSearch({ showMinLenError: false });
       }
     });
   }
@@ -405,14 +438,13 @@
     modalTitle.textContent = v.name;
     modalBody.innerHTML = `
       <div class="slip-box">
-        <div class="slip-row"><span>ক্রমিক নম্বর</span><strong>${escapeHtml(v.serial || "-")}</strong></div>
-        <div class="slip-row"><span>ভোটার নাম</span><strong>${escapeHtml(v.name || "-")}</strong></div>
-        <div class="slip-row"><span>পিতা / স্বামীর নাম</span><strong>${escapeHtml(v.father || "-")}</strong></div>
+        <div class="slip-row"><span>ক্রমিক</span><strong>${escapeHtml(v.serial || "-")}</strong></div>
+        <div class="slip-row"><span>নাম</span><strong>${escapeHtml(v.name || "-")}</strong></div>
+        <div class="slip-row"><span>পিতা/স্বামীর নাম</span><strong>${escapeHtml(v.father || "-")}</strong></div>
         <div class="slip-row"><span>মাতার নাম</span><strong>${escapeHtml(v.mother || "-")}</strong></div>
-        <div class="slip-row"><span>ভোটার নম্বর</span><strong>${escapeHtml(v.voter_no || "-")}</strong></div>
-        <div class="slip-row"><span>ওয়ার্ড নং</span><strong>ওয়ার্ড ${escapeHtml(v.ward || "-")}</strong></div>
-        <div class="slip-row"><span>গ্রাম / এলাকা</span><strong>${escapeHtml(v.village || "-")}</strong></div>
-        <div class="slip-row"><span>ভোটকেন্দ্র</span><strong>${escapeHtml(v.center || "-")}</strong></div>
+        <div class="slip-row"><span>ভোটার নাম্বার</span><strong>${escapeHtml(v.voter_no || "-")}</strong></div>
+        <div class="slip-row"><span>জন্ম তারিখ</span><strong>${escapeHtml(v.dob || "-")}</strong></div>
+        <div class="slip-row"><span>গ্রামঃ</span><strong>${escapeHtml(v.village || "-")}</strong></div>
       </div>
       <p class="slip-foot">কুলাঘাট ইউনিয়ন পরিষদ, সদর, লালমনিরহাট • মোঃ ইদ্রিস আলী</p>
       <div class="slip-actions">

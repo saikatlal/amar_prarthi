@@ -53,6 +53,7 @@ function loadVotersFromExcel(normalizeWard) {
     const father = getField(row, ["পিতার নাম (Father)", "Father", "পিতার নাম"]);
     const spouse = getField(row, ["স্বামী/স্ত্রীর নাম (Spouse)", "Spouse", "স্বামী/স্ত্রীর নাম"]);
     const mother = getField(row, ["মাতার নাম (Mother)", "Mother", "মাতার নাম"]);
+    const dob = getField(row, ["জন্ম তারিখ (DOB)", "DOB", "জন্ম তারিখ"]);
     const rawWard = getField(row, ["ওয়ার্ড নম্বর (Ward)", "ওয়ার্ড নম্বর (Ward)", "Ward", "ওয়ার্ড", "ওয়ার্ড"]);
     const address = getField(row, ["ঠিকানা (Address)", "Address", "ঠিকানা"]);
     const area = getField(row, ["ভোটার এলাকা (Voter Area)", "Voter Area", "এলাকা"]);
@@ -66,6 +67,7 @@ function loadVotersFromExcel(normalizeWard) {
       name,
       father: father || spouse,
       mother,
+      dob,
       ward,
       voter_no: voterNo,
       village: address || area,

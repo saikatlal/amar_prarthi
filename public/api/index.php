@@ -178,7 +178,9 @@ try {
         $matchCount = (int)$cntStmt->fetchColumn();
 
         $limit = 25;
-        $dataStmt = $pdo->prepare("SELECT serial, name, father, mother, ward, voter_no, village, center FROM voters WHERE $whereSql ORDER BY serial ASC, name ASC LIMIT $limit");
+        $hasDob = (bool)$pdo->query("SHOW COLUMNS FROM voters LIKE 'dob'")->fetch();
+        $dobSelect = $hasDob ? "dob" : "'' AS dob";
+        $dataStmt = $pdo->prepare("SELECT serial, name, father, mother, $dobSelect, ward, voter_no, village, center FROM voters WHERE $whereSql ORDER BY serial ASC, name ASC LIMIT $limit");
         $dataStmt->execute($params);
         $rows = $dataStmt->fetchAll();
 

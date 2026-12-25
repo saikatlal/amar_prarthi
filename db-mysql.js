@@ -80,16 +80,17 @@ async function insertManyVoters(list, replaceAll = false) {
     const CHUNK_SIZE = 500;
     for (let i = 0; i < list.length; i += CHUNK_SIZE) {
       const chunk = list.slice(i, i + CHUNK_SIZE);
-      const placeholders = chunk.map(() => "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").join(", ");
+      const placeholders = chunk.map(() => "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").join(", ");
       const sql = `
         INSERT INTO voters
-        (id, serial, name, father, mother, ward, voter_no, village, center, voter_no_norm, created_at)
+        (id, serial, name, father, mother, dob, ward, voter_no, village, center, voter_no_norm, created_at)
         VALUES ${placeholders}
         ON DUPLICATE KEY UPDATE
           serial = VALUES(serial),
           name = VALUES(name),
           father = VALUES(father),
           mother = VALUES(mother),
+          dob = VALUES(dob),
           ward = VALUES(ward),
           voter_no = VALUES(voter_no),
           village = VALUES(village),
@@ -106,6 +107,7 @@ async function insertManyVoters(list, replaceAll = false) {
           String(v.name || "").trim(),
           String(v.father || "").trim(),
           String(v.mother || "").trim(),
+          String(v.dob || "").trim(),
           wardNorm,
           String(v.voter_no || "").trim(),
           String(v.village || "").trim(),
@@ -133,6 +135,7 @@ async function init() {
       name VARCHAR(255) NOT NULL,
       father VARCHAR(255) DEFAULT '',
       mother VARCHAR(255) DEFAULT '',
+      dob VARCHAR(64) DEFAULT '',
       ward VARCHAR(16) DEFAULT '',
       voter_no VARCHAR(64) DEFAULT '',
       village VARCHAR(255) DEFAULT '',
@@ -245,7 +248,7 @@ async function verifyVoters(rawQuery, rawWard, limit = 25) {
   const [[countRow]] = await pool.execute(`SELECT COUNT(*) AS cnt FROM voters WHERE ${where}`, params);
   const safeLimit = Math.max(1, Math.min(100, Number(limit) || 25));
   const [rows] = await pool.execute(
-    `SELECT serial, name, father, mother, ward, voter_no, village, center
+    `SELECT serial, name, father, mother, dob, ward, voter_no, village, center
      FROM voters WHERE ${where}
      ORDER BY serial ASC, name ASC
      LIMIT ${safeLimit}`,
