@@ -58,6 +58,7 @@
           <li><a href="#contact" class="nav-link">যোগাযোগ</a></li>
           <li>
             <a href="/voter-search" class="nav-cta-link">
+              <span class="nav-pulse-dot" aria-hidden="true"></span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
               <span>ভোটার তথ্য সার্চ</span>
             </a>
@@ -68,72 +69,161 @@
   </header>
 
   <main>
-    <!-- Emerald & Antique Gold Arch Hero -->
-    <section class="hero" id="home">
+    <!-- Premium 3-Slide Hero Showcase -->
+    <section class="hero hero-slider-section" id="home" aria-roledescription="carousel" aria-label="প্রধান স্লাইডার">
       <div class="hero-lattice" aria-hidden="true"></div>
       <div class="hero-glow hero-glow-gold" aria-hidden="true"></div>
       <div class="hero-glow hero-glow-emerald" aria-hidden="true"></div>
 
-      <div class="container hero-grid">
-        <div class="hero-content">
-          <div class="nomination-pill">
-            <span class="pill-accent" aria-hidden="true"></span>
-            <span>বাংলাদেশ জাতীয়তাবাদী দল (বিএনপি) মনোনীত</span>
-          </div>
+      <div class="hero-slides" id="heroSlides">
+        <!-- Slide 1: Candidate Spotlight -->
+        <article class="hero-slide active" data-slide="0" aria-hidden="false">
+          <div class="container hero-grid">
+            <div class="hero-content">
+              <div class="nomination-pill">
+                <span class="pill-accent" aria-hidden="true"></span>
+                <span>বাংলাদেশ জাতীয়তাবাদী দল (বিএনপি) মনোনীত</span>
+              </div>
 
-          <h1 class="hero-title">মোঃ ইদ্রিস আলী</h1>
-          <p class="hero-role">চেয়ারম্যান পদপ্রার্থী • কুলাঘাট ইউনিয়ন পরিষদ</p>
-          <p class="hero-district">সদর, লালমনিরহাট</p>
+              <h1 class="hero-title">মোঃ ইদ্রিস আলী</h1>
+              <p class="hero-role">চেয়ারম্যান পদপ্রার্থী • কুলাঘাট ইউনিয়ন পরিষদ</p>
+              <p class="hero-district">সদর, লালমনিরহাট</p>
 
-          <div class="hero-divider" aria-hidden="true"></div>
+              <div class="hero-divider" aria-hidden="true"></div>
 
-          <blockquote class="hero-quote">
-            “অতীতের মতো আগামীতেও আপনাদের সুখে-দুঃখে পাশে থাকতে চাই। কুলাঘাট ইউনিয়নের উন্নয়ন ও জনকল্যাণে আপনাদের সঙ্গে নিয়ে কাজ করতে চাই।”
-          </blockquote>
+              <blockquote class="hero-quote">
+                “অতীতের মতো আগামীতেও আপনাদের সুখে-দুঃখে পাশে থাকতে চাই। কুলাঘাট ইউনিয়নের উন্নয়ন ও জনকল্যাণে আপনাদের সঙ্গে নিয়ে কাজ করতে চাই।”
+              </blockquote>
 
-          <div class="hero-actions">
-            <a href="#about" class="btn-gold">
-              <span>আমার বার্তা পড়ুন</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-            <a href="/voter-search" class="btn-hero-ghost">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.1"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
-              <span>ভোটার তথ্য সার্চ</span>
-            </a>
-          </div>
+              <div class="hero-actions">
+                <a href="/voter-search" class="btn-gold btn-voter-pulse">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                  <span>ভোটার তথ্য সার্চ করুন</span>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+                <a href="#about" class="btn-hero-ghost">
+                  <span>আমার বার্তা পড়ুন</span>
+                </a>
+              </div>
 
-          <div class="hero-stats" aria-label="প্রার্থীর সংক্ষিপ্ত পরিচয়">
-            <div class="hero-stat">
-              <strong>৩ বার</strong>
-              <span>জনগণের সেবার অভিজ্ঞতা</span>
+              <div class="hero-stats" aria-label="প্রার্থীর সংক্ষিপ্ত পরিচয়">
+                <div class="hero-stat">
+                  <strong>৩ বার</strong>
+                  <span>জনগণের সেবার অভিজ্ঞতা</span>
+                </div>
+                <div class="hero-stat-sep" aria-hidden="true"></div>
+                <div class="hero-stat">
+                  <strong>৪র্থ বার</strong>
+                  <span>চেয়ারম্যান পদে প্রার্থী</span>
+                </div>
+                <div class="hero-stat-sep" aria-hidden="true"></div>
+                <div class="hero-stat">
+                  <strong>৯টি ওয়ার্ড</strong>
+                  <span>সমন্বিত উন্নয়নের লক্ষ্য</span>
+                </div>
+              </div>
             </div>
-            <div class="hero-stat-sep" aria-hidden="true"></div>
-            <div class="hero-stat">
-              <strong>৪র্থ বার</strong>
-              <span>চেয়ারম্যান পদে প্রার্থী</span>
-            </div>
-            <div class="hero-stat-sep" aria-hidden="true"></div>
-            <div class="hero-stat">
-              <strong>৯টি ওয়ার্ড</strong>
-              <span>সমন্বিত উন্নয়নের লক্ষ্য</span>
-            </div>
-          </div>
-        </div>
 
-        <div class="hero-visual">
-          <div class="arch-outer">
-            <div class="arch-frame">
-              <img src="assets/idris-ali-portrait.jpg" alt="মোঃ ইদ্রিস আলী — বিএনপি মনোনীত চেয়ারম্যান পদপ্রার্থী, কুলাঘাট ইউনিয়ন পরিষদ, সদর, লালমনিরহাট" width="900" height="1200">
-            </div>
-            <div class="arch-badge">
-              <span class="arch-badge-dot" aria-hidden="true"></span>
-              <div>
-                <strong>মনোনয়নপত্র দাখিল সম্পন্ন</strong>
-                <span>কুলাঘাট ইউনিয়ন পরিষদ, সদর, লালমনিরহাট</span>
+            <div class="hero-visual">
+              <div class="arch-outer">
+                <div class="arch-frame">
+                  <img src="assets/idris-ali-portrait.jpg" alt="মোঃ ইদ্রিস আলী — বিএনপি মনোনীত চেয়ারম্যান পদপ্রার্থী, কুলাঘাট ইউনিয়ন পরিষদ, সদর, লালমনিরহাট" width="900" height="1200">
+                </div>
+                <div class="arch-badge">
+                  <span class="arch-badge-dot" aria-hidden="true"></span>
+                  <div>
+                    <strong>মনোনয়নপত্র দাখিল সম্পন্ন</strong>
+                    <span>কুলাঘাট ইউনিয়ন পরিষদ, সদর, লালমনিরহাট</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </article>
+
+        <!-- Slide 2: Education & Community Service (Real Facebook Photo) -->
+        <article class="hero-slide" data-slide="1" aria-hidden="true">
+          <div class="container hero-grid">
+            <div class="hero-content">
+              <div class="nomination-pill pill-sky">
+                <span class="pill-accent" aria-hidden="true"></span>
+                <span>জনসেবা ও শিক্ষার পাশে সবসময়</span>
+              </div>
+
+              <h2 class="hero-title hero-slide-h2">শিক্ষা ও উন্নয়নে একসাথে পথচলা</h2>
+              <p class="hero-role">কুলাঘাটবাসীর ভালোবাসাই সবচেয়ে বড় শক্তি</p>
+              <div class="hero-divider" aria-hidden="true"></div>
+
+              <blockquote class="hero-quote">
+                “মাদকমুক্ত সমাজ, মানসম্মত শিক্ষা, টেকসই সড়ক এবং সবার জন্য সমান ও হয়রানিমুক্ত সেবা নিশ্চিত করাই আমার মূল অঙ্গীকার।”
+              </blockquote>
+
+              <div class="hero-actions">
+                <a href="#gallery" class="btn-gold">
+                  <span>গ্যালারি ও কার্যক্রম দেখুন</span>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+                <a href="/voter-search" class="btn-hero-ghost">
+                  <span>ভোটার তথ্য সার্চ</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="hero-visual">
+              <div class="slide-photo-frame">
+                <img src="assets/fb/fb-03-gathering.jpg" alt="পাঠ্যপুস্তক বিতরণ ও অভিভাবক সমাবেশে মোঃ ইদ্রিস আলী" loading="lazy">
+                <span class="slide-photo-tag">পাঠ্যপুস্তক বিতরণ ও অভিভাবক সমাবেশ</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Slide 3: People's Love & Quick Voter Search -->
+        <article class="hero-slide" data-slide="2" aria-hidden="true">
+          <div class="container hero-grid">
+            <div class="hero-content">
+              <div class="nomination-pill pill-crimson">
+                <span class="pill-accent" aria-hidden="true"></span>
+                <span>নির্বাচনী তথ্য সহায়তা</span>
+              </div>
+
+              <h2 class="hero-title hero-slide-h2">সহজেই আপনার ভোটকেন্দ্র যাচাই করুন</h2>
+              <p class="hero-role">দ্রুত, নিরাপদ ও প্রিন্টেবল ভোটার তথ্য স্লিপ</p>
+              <div class="hero-divider" aria-hidden="true"></div>
+
+              <blockquote class="hero-quote">
+                “নাম, ভোটার নম্বর অথবা ওয়ার্ড লিখে মুহূর্তেই আপনার নির্ধারিত ভোটকেন্দ্রের নাম জেনে নিন এবং তথ্য স্লিপ প্রিন্ট করুন।”
+              </blockquote>
+
+              <div class="hero-actions">
+                <a href="/voter-search" class="btn-gold btn-voter-pulse">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                  <span>এখনই ভোটার তথ্য যাচাই করুন</span>
+                </a>
+                <a href="#contact" class="btn-hero-ghost">
+                  <span>যোগাযোগ করুন</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="hero-visual">
+              <div class="slide-photo-frame">
+                <img src="assets/fb/fb-09-rally.jpg" alt="কুলাঘাটবাসীর ব্যাপক উপস্থিতিতে মোঃ ইদ্রিস আলী" loading="lazy">
+                <span class="slide-photo-tag">কুলাঘাটবাসীর ভালোবাসা ও উপস্থিতিতে</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Slider Controls -->
+      <button type="button" class="hero-arrow hero-prev" id="heroPrev" aria-label="পূর্ববর্তী স্লাইড">‹</button>
+      <button type="button" class="hero-arrow hero-next" id="heroNext" aria-label="পরবর্তী স্লাইড">›</button>
+
+      <div class="hero-dots" role="tablist" aria-label="স্লাইড নির্বাচন">
+        <button type="button" class="hero-dot active" data-goto="0" role="tab" aria-selected="true" aria-label="স্লাইড ১"><span></span></button>
+        <button type="button" class="hero-dot" data-goto="1" role="tab" aria-selected="false" aria-label="স্লাইড ২"><span></span></button>
+        <button type="button" class="hero-dot" data-goto="2" role="tab" aria-selected="false" aria-label="স্লাইড ৩"><span></span></button>
       </div>
 
       <!-- Smooth Botanical Curve Divider -->
@@ -141,6 +231,39 @@
         <svg viewBox="0 0 1440 84" preserveAspectRatio="none">
           <path d="M0,48 C320,96 1080,0 1440,48 L1440,84 L0,84 Z"></path>
         </svg>
+      </div>
+    </section>
+
+    <!-- Prominent Voter Info Search Spotlight Indicator Strip -->
+    <section class="voter-spotlight-strip" aria-label="ভোটার তথ্য সার্চ শর্টকাট">
+      <div class="container">
+        <a href="/voter-search" class="voter-spotlight-card reveal">
+          <div class="vsc-left">
+            <span class="vsc-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </span>
+            <div class="vsc-text">
+              <div class="vsc-eyebrow">
+                <span class="vsc-live-badge">নতুন সেবা</span>
+                <span>ডিজিটাল নির্বাচন সহায়তা</span>
+              </div>
+              <h2>ভোটার তথ্য সার্চ ও ভোটকেন্দ্র যাচাই</h2>
+              <p>নাম, ভোটার নম্বর বা ওয়ার্ড লিখে সহজেই আপনার ভোটকেন্দ্র জানুন এবং ভোটার তথ্য স্লিপ প্রিন্ট করুন।</p>
+            </div>
+          </div>
+
+          <div class="vsc-right">
+            <div class="vsc-chips" aria-hidden="true">
+              <span>ওয়ার্ড ০১–০৯</span>
+              <span>স্লিপ প্রিন্ট</span>
+              <span>সুরক্ষিত যাচাই</span>
+            </div>
+            <span class="vsc-cta">
+              <span>এখনই খুঁজুন</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+        </a>
       </div>
     </section>
 

@@ -48,6 +48,71 @@
     backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   }
 
+  /* 1b. Hero 3-Slide Carousel (Auto-play, Arrows, Dots, Swipe, Pause on Hover) */
+  const heroSlides = Array.from(document.querySelectorAll(".hero-slide"));
+  const heroDots = Array.from(document.querySelectorAll(".hero-dot"));
+  const heroPrev = document.getElementById("heroPrev");
+  const heroNext = document.getElementById("heroNext");
+  const heroSection = document.getElementById("home");
+  let activeSlide = 0;
+  let slideTimer = null;
+
+  function goToSlide(index) {
+    if (!heroSlides.length) return;
+    activeSlide = (index + heroSlides.length) % heroSlides.length;
+    heroSlides.forEach((s, i) => {
+      const on = i === activeSlide;
+      s.classList.toggle("active", on);
+      s.setAttribute("aria-hidden", String(!on));
+    });
+    heroDots.forEach((d, i) => {
+      const on = i === activeSlide;
+      d.classList.remove("active");
+      void d.offsetWidth; // restart progress dot bar animation
+      d.classList.toggle("active", on);
+      d.setAttribute("aria-selected", String(on));
+    });
+  }
+
+  function startAutoSlide() {
+    stopAutoSlide();
+    if (heroSlides.length <= 1) return;
+    slideTimer = setInterval(() => goToSlide(activeSlide + 1), 6500);
+  }
+
+  function stopAutoSlide() {
+    if (slideTimer) {
+      clearInterval(slideTimer);
+      slideTimer = null;
+    }
+  }
+
+  if (heroSlides.length > 1) {
+    if (heroPrev) heroPrev.addEventListener("click", () => { goToSlide(activeSlide - 1); startAutoSlide(); });
+    if (heroNext) heroNext.addEventListener("click", () => { goToSlide(activeSlide + 1); startAutoSlide(); });
+    heroDots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        goToSlide(Number(dot.dataset.goto));
+        startAutoSlide();
+      });
+    });
+
+    if (heroSection) {
+      heroSection.addEventListener("mouseenter", stopAutoSlide);
+      heroSection.addEventListener("mouseleave", startAutoSlide);
+      let touchStartX = 0;
+      heroSection.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+      heroSection.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 50) {
+          goToSlide(dx < 0 ? activeSlide + 1 : activeSlide - 1);
+          startAutoSlide();
+        }
+      }, { passive: true });
+    }
+    startAutoSlide();
+  }
+
   /* 2. Mobile Navigation Drawer */
   navToggle.addEventListener("click", () => {
     const open = primaryNav.classList.toggle("open");
