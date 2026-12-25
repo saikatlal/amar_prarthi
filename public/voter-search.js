@@ -98,8 +98,8 @@
       const res = await fetch("/api/voters/stats");
       if (!res.ok) return;
       const stats = await res.json();
-      heroRecordCount.textContent = `${toBanglaDigits(stats.total)}টি`;
-      heroRecordLabel.textContent = stats.isDemo ? "নমুনা রেকর্ড লোডকৃত" : "তালিকাভুক্ত ভোটার";
+      if (heroRecordCount) heroRecordCount.textContent = `${toBanglaDigits(stats.total)}টি`;
+      if (heroRecordLabel) heroRecordLabel.textContent = stats.isDemo ? "নমুনা রেকর্ড লোডকৃত" : "তালিকাভুক্ত ভোটার";
       const subEl = voterDataNotice.querySelector(".voter-notice-sub");
       if (subEl) {
         if (stats.isDemo) {
