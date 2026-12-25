@@ -8,3 +8,4 @@ Thumbs.db
 data/*.db
 data/*.db-wal
 data/*.db-shm
+public/api/config.local.php
