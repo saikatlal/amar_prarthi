@@ -370,7 +370,8 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-if (require.main === module) {
+const isTestRunner = Boolean(process.env.NODE_TEST_CONTEXT);
+if (!isTestRunner) {
   initPromise
     .then(() => {
       server.listen(PORT, HOST, () => {
