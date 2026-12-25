@@ -13,7 +13,7 @@ const path = require("path");
 const crypto = require("crypto");
 
 const PORT = Number(process.env.PORT) || 4173;
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || "0.0.0.0";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Kulaghat@2026";
 const PUBLIC_DIR = path.resolve(__dirname, "public");
 const DATA_DIR = path.resolve(__dirname, "data");
@@ -469,8 +469,12 @@ const server = http.createServer(async (req, res) => {
 });
 
 ensureDataFile();
-server.listen(PORT, HOST, () => {
-  console.log(`Kulaghat Union Portal (Node.js) running at http://${HOST}:${PORT}`);
-  console.log(`Public Voter Verification: http://${HOST}:${PORT}/voter-search`);
-  console.log(`Admin Panel: http://${HOST}:${PORT}/admin`);
-});
+if (require.main === module) {
+  server.listen(PORT, HOST, () => {
+    console.log(`Kulaghat Union Portal (Node.js) running at http://${HOST}:${PORT}`);
+    console.log(`Public Voter Verification: http://127.0.0.1:${PORT}/voter-search`);
+    console.log(`Admin Panel: http://127.0.0.1:${PORT}/admin`);
+  });
+}
+
+module.exports = server;
