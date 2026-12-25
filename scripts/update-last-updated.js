@@ -31,6 +31,7 @@ function formatBanglaDateTime(date = new Date()) {
 }
 
 const formatted = formatBanglaDateTime();
+const buildVer = Math.floor(Date.now() / 1000);
 const targets = [
   path.resolve(__dirname, "..", "public", "index.html"),
   path.resolve(__dirname, "..", "public", "voter-search.html")
@@ -39,9 +40,13 @@ const targets = [
 for (const file of targets) {
   if (!fs.existsSync(file)) continue;
   const content = fs.readFileSync(file, "utf8");
-  const updated = content.replace(
+  let updated = content.replace(
     /(<span\s+data-last-updated>)[\s\S]*?(<\/span>)/g,
     `$1${formatted}$2`
+  );
+  updated = updated.replace(
+    /(styles\.css|script\.js|voter-search\.js)(\?v=\d+)?/g,
+    `$1?v=${buildVer}`
   );
   if (updated !== content) {
     fs.writeFileSync(file, updated, "utf8");
