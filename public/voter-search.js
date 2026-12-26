@@ -42,9 +42,6 @@
     });
   });
 
-  const openSerialSearchBtn = document.getElementById("openSerialSearchBtn");
-  const voterSearchModal = document.getElementById("voterSearchModal");
-  const voterSearchModalClose = document.getElementById("voterSearchModalClose");
   const searchSerial = document.getElementById("searchSerial");
   const searchName = document.getElementById("searchName");
   const searchFather = document.getElementById("searchFather");
@@ -55,7 +52,6 @@
   const voterSearchForm = document.getElementById("voterSearchForm");
   const voterClearBtn = document.getElementById("voterClearBtn");
   const verifySubmitBtn = document.getElementById("verifySubmitBtn");
-  const popupVerifyError = document.getElementById("popupVerifyError");
   const resultsToolbar = document.getElementById("resultsToolbar");
   const voterCountText = document.getElementById("voterCountText");
   const voterPrompt = document.getElementById("voterPrompt");
@@ -189,37 +185,10 @@
   }
 
   function syncBodyLock() {
-    const anyOpen = (voterSearchModal && !voterSearchModal.hidden) || (infoModal && !infoModal.hidden);
-    document.body.style.overflow = anyOpen ? "hidden" : "";
+    document.body.style.overflow = (infoModal && !infoModal.hidden) ? "hidden" : "";
   }
 
-  function openSearchPopup() {
-    if (!voterSearchModal) return;
-    if (popupVerifyError) popupVerifyError.hidden = true;
-    voterSearchModal.hidden = false;
-    syncBodyLock();
-    if (searchSerial) setTimeout(() => searchSerial.focus(), 50);
-  }
-
-  function closeSearchPopup() {
-    if (!voterSearchModal) return;
-    voterSearchModal.hidden = true;
-    syncBodyLock();
-  }
-
-  if (openSerialSearchBtn) {
-    openSerialSearchBtn.addEventListener("click", openSearchPopup);
-  }
-  if (voterSearchModalClose) {
-    voterSearchModalClose.addEventListener("click", closeSearchPopup);
-  }
-  if (voterSearchModal) {
-    voterSearchModal.addEventListener("click", (e) => {
-      if (e.target === voterSearchModal) closeSearchPopup();
-    });
-  }
-
-  /* 4. Call Verification API from Popup -> Close Popup -> Show Results on Main Page */
+  /* 4. Direct Page Verification API */
   voterSearchForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const serial = searchSerial.value.trim();
@@ -230,13 +199,16 @@
     const dob = searchDob.value.trim();
     const ward = voterWardFilter.value.trim();
 
-    if (popupVerifyError) popupVerifyError.hidden = true;
+    verifyError.hidden = true;
+    voterPrompt.hidden = true;
+    voterEmpty.hidden = true;
+    voterResultsGrid.hidden = true;
+    voterTableWrap.hidden = true;
+    resultsToolbar.hidden = true;
 
     if (!serial && !name && !father && !mother && !voterNo && !dob) {
-      if (popupVerifyError) {
-        popupVerifyError.textContent = "অনুগ্রহ করে কমপক্ষে যেকোনো একটি ঘর পূরণ করে সার্চ করুন।";
-        popupVerifyError.hidden = false;
-      }
+      verifyError.textContent = "অনুগ্রহ করে কমপক্ষে যেকোনো একটি ঘর পূরণ করে সার্চ করুন।";
+      verifyError.hidden = false;
       return;
     }
 
@@ -257,21 +229,10 @@
       const data = await res.json();
 
       if (!res.ok) {
-        if (popupVerifyError) {
-          popupVerifyError.textContent = data.error || "তথ্য যাচাই করা যায়নি।";
-          popupVerifyError.hidden = false;
-        }
+        verifyError.textContent = data.error || "তথ্য যাচাই করা যায়নি।";
+        verifyError.hidden = false;
         return;
       }
-
-      // Close popup and render results on the MAIN page
-      closeSearchPopup();
-      verifyError.hidden = true;
-      voterPrompt.hidden = true;
-      voterEmpty.hidden = true;
-      voterResultsGrid.hidden = true;
-      voterTableWrap.hidden = true;
-      resultsToolbar.hidden = true;
 
       lastIsDemo = Boolean(data.isDemo);
       lastResults = data.results || [];
@@ -288,13 +249,11 @@
       renderCurrentResults();
       resultsToolbar.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch {
-      if (popupVerifyError) {
-        popupVerifyError.textContent = "সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।";
-        popupVerifyError.hidden = false;
-      }
+      verifyError.textContent = "সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।";
+      verifyError.hidden = false;
     } finally {
       verifySubmitBtn.disabled = false;
-      verifySubmitBtn.textContent = "সার্চ করুন";
+      verifySubmitBtn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>সার্চ করুন</span>`;
     }
   });
 
@@ -306,7 +265,6 @@
     searchVoterNo.value = "";
     searchDob.value = "";
     voterWardFilter.value = "";
-    if (popupVerifyError) popupVerifyError.hidden = true;
     resetToPrompt();
     if (searchSerial) searchSerial.focus();
   });
@@ -364,12 +322,8 @@
     if (e.target === infoModal) closeModal();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if (infoModal && !infoModal.hidden) {
-        closeModal();
-      } else if (voterSearchModal && !voterSearchModal.hidden) {
-        closeSearchPopup();
-      }
+    if (e.key === "Escape" && infoModal && !infoModal.hidden) {
+      closeModal();
     }
   });
 
