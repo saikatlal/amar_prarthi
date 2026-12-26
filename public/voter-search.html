@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ভোটার তথ্য যাচাই ও সার্চ | মোঃ ইদ্রিস আলী — কুলাঘাট ইউনিয়ন পরিষদ</title>
   <meta name="description" content="কুলাঘাট ইউনিয়ন পরিষদ, সদর, লালমনিরহাট — নাম, ভোটার নম্বর, এনআইডি বা ওয়ার্ড অনুযায়ী সহজেই আপনার ভোটার তথ্য ও ভোটকেন্দ্র যাচাই করুন।">
-  <link rel="stylesheet" href="styles.css?v=1798255776">
+  <link rel="icon" type="image/jpeg" href="assets/horse-symbol.jpg">
+  <link rel="stylesheet" href="styles.css?v=1798256148">
 </head>
 <body>
 
@@ -31,10 +32,7 @@
     <div class="container nav-container">
       <a href="/" class="brand" aria-label="মোঃ ইদ্রিস আলী হোম">
         <span class="brand-crest" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L4 6V11.5C4 16.75 7.41 21.63 12 22.8C16.59 21.63 20 16.75 20 11.5V6L12 2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-            <path d="M8.8 11.8L11 14L15.6 9.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <img src="assets/horse-symbol.jpg" alt="ঘোড়া মার্কা" class="brand-crest-img">
         </span>
         <span class="brand-text">
           <strong class="brand-title">মোঃ ইদ্রিস আলী</strong>
@@ -71,8 +69,8 @@
         <div class="voter-console">
           <div class="voter-tabs">
             <span class="voter-tab active" style="cursor:default;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L4 6V11.5C4 16.75 7.41 21.63 12 22.8C16.59 21.63 20 16.75 20 11.5V6L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.8 11.8L11 14L15.6 9.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>শুধুমাত্র ভোটার তথ্য যাচাই (Read-Only)</span>
+              <img src="assets/horse-symbol.jpg" alt="ঘোড়া মার্কা" class="voter-tab-emblem">
+              <span>ভোটার তথ্য যাচাই ও সিরিয়াল অনুসন্ধান</span>
             </span>
             <a href="https://services.nidw.gov.bd/" target="_blank" rel="noopener noreferrer" class="voter-tab-ext">
               সরকারি NID পোর্টাল ↗
@@ -80,24 +78,35 @@
           </div>
 
           <div class="voter-panel">
-            <div class="voter-notice" id="voterDataNotice">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              <div class="voter-notice-content">
-                <p class="voter-notice-sub">নিরাপত্তার স্বার্থে বাহির থেকে পুরো ভোটার তালিকা দেখা বা পরিবর্তন করা যায় না। শুধু <strong>কমপক্ষে ২টি অক্ষর বা সংখ্যা</strong> লিখে নিজের ভোটার তথ্য ও ভোটকেন্দ্র যাচাই করুন।</p>
-                <p class="voter-pdf-disclaimer">যেহেতু ভোটার তালিকা PDF ফাইল থেকে ডাটা দেখানো হচ্ছে তাই ভূল ত্রুটি থাকতে পারে। কোন ভূল পরিলক্ষিত হলে আমাদের টিম কে অবগত করুন, চেষ্ঠা করা হবে ভূল গুলো সংশোধন করার।</p>
-              </div>
-            </div>
-
             <div class="voter-serial-launch">
-              <div class="voter-serial-launch-text">
-                <h3>ভোটার সিরিয়াল দেখুন</h3>
-                <p>ক্রমিক, নাম, পিতা/স্বামীর নাম, মাতার নাম, ভোটার নাম্বার অথবা জন্ম তারিখ—যেকোনো একটি তথ্য দিয়েই সার্চ করুন।</p>
+              <div class="voter-serial-launch-left">
+                <img src="assets/horse-symbol.jpg" alt="ঘোড়া মার্কা" class="voter-launch-emblem">
+                <div class="voter-serial-launch-text">
+                  <h3>ভোটার সিরিয়াল দেখুন</h3>
+                  <p>যেকোনো একটি তথ্য দিয়েই আপনার ভোটার সিরিয়াল ও A4 স্লিপ খুঁজে নিন:</p>
+                  <div class="voter-field-chips" aria-hidden="true">
+                    <span>ক্রমিক</span>
+                    <span>নাম</span>
+                    <span>পিতা/স্বামীর নাম</span>
+                    <span>মাতার নাম</span>
+                    <span>ভোটার নাম্বার</span>
+                    <span>জন্ম তারিখ</span>
+                  </div>
+                </div>
               </div>
               <div class="voter-serial-launch-actions">
                 <button type="button" class="btn-primary btn-voter-pulse" id="openSerialSearchBtn">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
                   <span>ভোটার সিরিয়াল দেখুন</span>
                 </button>
+              </div>
+            </div>
+
+            <div class="voter-notice" id="voterDataNotice">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <div class="voter-notice-content">
+                <p class="voter-notice-sub">নিরাপত্তার স্বার্থে বাহির থেকে পুরো ভোটার তালিকা দেখা বা পরিবর্তন করা যায় না। শুধু <strong>কমপক্ষে ২টি অক্ষর বা সংখ্যা</strong> লিখে নিজের ভোটার তথ্য ও ভোটকেন্দ্র যাচাই করুন।</p>
+                <p class="voter-pdf-disclaimer">যেহেতু ভোটার তালিকা PDF ফাইল থেকে ডাটা দেখানো হচ্ছে তাই ভূল ত্রুটি থাকতে পারে। কোন ভূল পরিলক্ষিত হলে আমাদের টিম কে অবগত করুন, চেষ্ঠা করা হবে ভূল গুলো সংশোধন করার।</p>
               </div>
             </div>
 
@@ -157,10 +166,7 @@
         <div class="footer-brand">
           <div class="brand-footer">
             <span class="brand-crest dark" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path d="M12 2L4 6V11.5C4 16.75 7.41 21.63 12 22.8C16.59 21.63 20 16.75 20 11.5V6L12 2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-                <path d="M8.8 11.8L11 14L15.6 9.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+              <img src="assets/horse-symbol.jpg" alt="ঘোড়া মার্কা" class="brand-crest-img">
             </span>
             <div>
               <strong>মোঃ ইদ্রিস আলী</strong>
@@ -192,7 +198,7 @@
       <div class="footer-bottom">
         <p>© ২০২৬ মোঃ ইদ্রিস আলী — সর্বস্বত্ব সংরক্ষিত।</p>
         <p class="footer-credit">সফটওয়্যার পরিকল্পনা ও উন্নয়নঃ <strong>Md Sayhan Saikat</strong></p>
-        <p class="footer-last-updated">সর্বশেষ আপডেট : <span data-last-updated>২৬ ডিসেম্বর ২০২৬, সকাল ৯:২৯</span></p>
+        <p class="footer-last-updated">সর্বশেষ আপডেট : <span data-last-updated>২৬ ডিসেম্বর ২০২৬, সকাল ৯:৩৫</span></p>
       </div>
     </div>
   </footer>
@@ -271,6 +277,6 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M12 5L6 11M12 5L18 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
 
-  <script src="voter-search.js?v=1798255776"></script>
+  <script src="voter-search.js?v=1798256148"></script>
 </body>
 </html>

@@ -319,6 +319,7 @@
     modalBody.innerHTML = `
       <div class="slip-a4-sheet">
         <div class="slip-header-banner">
+          <img src="assets/horse-symbol.jpg" alt="ঘোড়া মার্কা" class="slip-horse-logo">
           <div class="slip-header-line slip-header-title">ভোটার তথ্য স্লিপ</div>
           <div class="slip-header-line">ইউনিয়ন পরিষদ নির্বাচন-২০২৭</div>
           <div class="slip-header-line">কুলাঘাট ইউনিয়ন পরিষদ</div>
