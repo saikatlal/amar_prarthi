@@ -6,7 +6,7 @@
   <title>ভোটার তথ্য যাচাই ও সার্চ | মোঃ ইদ্রিস আলী — কুলাঘাট ইউনিয়ন পরিষদ</title>
   <meta name="description" content="কুলাঘাট ইউনিয়ন পরিষদ, সদর, লালমনিরহাট — নাম, ভোটার নম্বর, এনআইডি বা ওয়ার্ড অনুযায়ী সহজেই আপনার ভোটার তথ্য ও ভোটকেন্দ্র যাচাই করুন।">
   <link rel="icon" type="image/jpeg" href="assets/horse-symbol.jpg">
-  <link rel="stylesheet" href="styles.css?v=1798256341">
+  <link rel="stylesheet" href="styles.css?v=1798256507">
 </head>
 <body>
 
@@ -198,45 +198,76 @@
       <div class="footer-bottom">
         <p>© ২০২৬ মোঃ ইদ্রিস আলী — সর্বস্বত্ব সংরক্ষিত।</p>
         <p class="footer-credit">সফটওয়্যার পরিকল্পনা ও উন্নয়নঃ <strong>Md Sayhan Saikat</strong></p>
-        <p class="footer-last-updated">সর্বশেষ আপডেট : <span data-last-updated>২৬ ডিসেম্বর ২০২৬, সকাল ৯:৩৯</span></p>
+        <p class="footer-last-updated">সর্বশেষ আপডেট : <span data-last-updated>২৬ ডিসেম্বর ২০২৬, সকাল ৯:৪১</span></p>
       </div>
     </div>
   </footer>
 
   <!-- Popup Form: ভোটার সিরিয়াল দেখুন -->
   <div class="modal-backdrop" id="voterSearchModal" role="dialog" aria-modal="true" aria-labelledby="voterSearchModalTitle" hidden>
-    <div class="modal-panel modal-panel-wide">
+    <div class="modal-panel modal-panel-wide voter-search-modal-panel">
       <button type="button" class="modal-close" id="voterSearchModalClose" aria-label="বন্ধ করুন">×</button>
-      <span class="modal-eyebrow">যেকোনো একটি তথ্য দিয়েই সার্চ করুন</span>
-      <h3 class="modal-title" id="voterSearchModalTitle">ভোটার সিরিয়াল দেখুন</h3>
+
+      <div class="voter-modal-banner">
+        <img src="assets/horse-symbol.jpg" alt="ঘোড়া মার্কা" class="voter-modal-emblem">
+        <div>
+          <span class="voter-modal-pill">দ্রুত ও সুরক্ষিত অনুসন্ধান</span>
+          <h3 class="voter-modal-heading" id="voterSearchModalTitle">ভোটার সিরিয়াল দেখুন</h3>
+          <p class="voter-modal-sub">নিচের যেকোনো একটি তথ্য লিখলেই আপনার ভোটার সিরিয়াল ও স্লিপ চলে আসবে</p>
+        </div>
+      </div>
 
       <form class="voter-popup-form" id="voterSearchForm">
         <div class="voter-popup-form-grid">
           <div class="search-field">
             <label for="searchSerial">ক্রমিক</label>
-            <input type="text" id="searchSerial" placeholder="যেমন: ০০০১ (নমুনা)" autocomplete="off">
+            <div class="input-icon-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9H20M4 15H20M10 3L8 21M16 3L14 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="text" id="searchSerial" placeholder="যেমন: ০০০১ (নমুনা)" autocomplete="off">
+            </div>
           </div>
+
           <div class="search-field">
             <label for="searchName">নাম</label>
-            <input type="text" id="searchName" placeholder="যেমন: মোঃ আব্দুর রহিম (নমুনা)" autocomplete="off">
+            <div class="input-icon-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20C4 16.686 7.582 14 12 14C16.418 14 20 16.686 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="text" id="searchName" placeholder="যেমন: মোঃ আব্দুর রহিম (নমুনা)" autocomplete="off">
+            </div>
           </div>
+
           <div class="search-field">
             <label for="searchFather">পিতা/স্বামীর নাম</label>
-            <input type="text" id="searchFather" placeholder="যেমন: মোঃ করিম উদ্দিন (নমুনা)" autocomplete="off">
+            <div class="input-icon-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M5 20C5 16.686 8.134 14 12 14C15.866 14 19 16.686 19 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="text" id="searchFather" placeholder="যেমন: মোঃ করিম উদ্দিন (নমুনা)" autocomplete="off">
+            </div>
           </div>
+
           <div class="search-field">
             <label for="searchMother">মাতার নাম</label>
-            <input type="text" id="searchMother" placeholder="যেমন: মোছাঃ আমেনা বেগম (নমুনা)" autocomplete="off">
+            <div class="input-icon-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M5 20C5 16.686 8.134 14 12 14C15.866 14 19 16.686 19 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="text" id="searchMother" placeholder="যেমন: মোছাঃ আমেনা বেগম (নমুনা)" autocomplete="off">
+            </div>
           </div>
+
           <div class="search-field">
             <label for="searchVoterNo">ভোটার নাম্বার</label>
-            <input type="text" id="searchVoterNo" placeholder="যেমন: 5201000101" autocomplete="off">
+            <div class="input-icon-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M7 10H13M7 14H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="text" id="searchVoterNo" placeholder="যেমন: 5201000101" autocomplete="off">
+            </div>
           </div>
+
           <div class="search-field">
             <label for="searchDob">জন্ম তারিখ</label>
-            <input type="text" id="searchDob" placeholder="যেমন: 01/01/1990" autocomplete="off">
+            <div class="input-icon-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M3 10H21M8 3V6M16 3V6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="text" id="searchDob" placeholder="যেমন: 01/01/1990" autocomplete="off">
+            </div>
           </div>
-          <div class="search-field">
+
+          <div class="search-field search-field-span-2">
             <label for="voterWardFilter">ওয়ার্ড নং (ঐচ্ছিক)</label>
             <select id="voterWardFilter">
               <option value="">সকল ওয়ার্ড</option>
@@ -257,7 +288,10 @@
 
         <div class="voter-popup-actions">
           <button type="button" class="btn-ghost-sm" id="voterClearBtn">রিসেট</button>
-          <button type="submit" class="btn-primary" id="verifySubmitBtn">সার্চ করুন</button>
+          <button type="submit" class="btn-primary voter-popup-submit" id="verifySubmitBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <span>সার্চ করুন</span>
+          </button>
         </div>
       </form>
     </div>
@@ -277,6 +311,6 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M12 5L6 11M12 5L18 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
 
-  <script src="voter-search.js?v=1798256341"></script>
+  <script src="voter-search.js?v=1798256507"></script>
 </body>
 </html>

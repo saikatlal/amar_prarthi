@@ -1366,20 +1366,129 @@ code {
 .voter-popup-form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 18px;
+}
+
+.voter-search-modal-panel {
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid rgba(217, 119, 6, 0.35);
+}
+
+.voter-search-modal-panel .modal-close {
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.voter-search-modal-panel .modal-close:hover {
+  background: var(--gold-500);
+  color: var(--emerald-950);
+}
+
+.voter-modal-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 56px 22px 28px;
+  background: radial-gradient(circle at top right, rgba(217, 119, 6, 0.24), transparent 60%),
+              linear-gradient(135deg, var(--emerald-950), var(--emerald-800));
+  color: var(--white);
+  border-bottom: 3px solid var(--gold-500);
+}
+
+.voter-modal-emblem {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid var(--gold-400);
+  background: #ffffff;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.voter-modal-pill {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--emerald-950);
+  background: var(--gold-300, #fde68a);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.voter-modal-heading {
+  margin: 0 0 3px;
+  font-family: var(--font-serif);
+  font-size: 1.42rem;
+  color: var(--white);
+}
+
+.voter-modal-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.voter-popup-form {
+  padding: 24px 28px 26px;
+  background: var(--white);
+}
+
+.voter-popup-form .search-field input,
+.voter-popup-form .search-field select {
+  background: #f8faf9;
+  border-color: rgba(6, 78, 59, 0.18);
+}
+
+.voter-popup-form .search-field input:focus,
+.voter-popup-form .search-field select:focus {
+  background: var(--white);
+  border-color: var(--emerald-800);
+  box-shadow: 0 0 0 4px rgba(6, 78, 59, 0.12);
+}
+
+.search-field-span-2 {
+  grid-column: span 2;
 }
 
 .voter-popup-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
-  margin-top: 12px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.voter-popup-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 26px;
+  font-size: 0.98rem;
+  box-shadow: 0 8px 18px rgba(6, 78, 59, 0.22);
 }
 
 @media (max-width: 640px) {
   .voter-popup-form-grid {
     grid-template-columns: 1fr;
+  }
+  .search-field-span-2 {
+    grid-column: span 1;
+  }
+  .voter-modal-banner {
+    padding: 20px 48px 18px 20px;
+  }
+  .voter-popup-form {
+    padding: 18px 20px 22px;
   }
 }
 
